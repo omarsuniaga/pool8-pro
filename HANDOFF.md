@@ -406,6 +406,16 @@ Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones an
 | ID | Referencia | Tarea | Estado |
 |---|---|---|---|
 | P2-01 | 6.1 | Validar bola 9 en móvil y solver | ASUMIDA |
+| PWA-01 | 9 | Caché aislada, respuestas válidas y fallback offline | PENDIENTE |
+| PWA-02 | 9 | Instalación asistida Android/iOS | PENDIENTE |
+| PWA-03 | 9 | Actualización controlada sin interrumpir partidas | PENDIENTE |
+| PWA-04 | 9 | Versión visible | PENDIENTE |
+| PWA-05 | 9 | Indicador offline | PENDIENTE |
+| PWA-06 | 9 | Iconos y capturas verificadas | PENDIENTE |
+| PWA-07 | 9 | Persistencia y respaldo | PENDIENTE |
+| PWA-08 | 9 | Pruebas PWA Playwright | PENDIENTE |
+| PWA-09 | 9 | Rendimiento y accesibilidad | PENDIENTE |
+| PWA-10 | 9 | Accesos directos | PENDIENTE |
 | P5-01 | 6.7 | Compartir posiciones por enlace | PENDIENTE |
 | P4-01 | 6.5 | Detectar debilidades | PENDIENTE |
 | P4-02 | 6.5 | Rachas | PENDIENTE |
@@ -441,3 +451,7 @@ Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones an
 - Implementación previa: rack y reglas de bola 9, selector, marcador y solver básico. CI del commit `09732eef07895e4b8f184fe9d78fb5197212a0fd` aprobada; 29 pruebas del motor reportadas.
 - Pendiente: comprobar estado actual, pruebas de solver bola 9 de extremo a extremo, interfaz horizontal y vertical, y corregir regresiones. No afirmar validación móvil sin evidencia.
 - Próximo paso: revisar PR y ejecutar o habilitar pruebas reproducibles de interfaz; si el entorno no lo permite, documentar bloqueo y mantener la validación pendiente.
+
+## 9. Consolidación PWA (aprobada por Omar)
+
+Prioridad tras P2-01; adelantar infraestructura Playwright P5-05 como dependencia de validación de P2-01 y PWA-08, sin duplicar trabajo. Verificar instalación real Android/iOS/escritorio, manifest e iconos, contexto seguro, registro SW y offline tras primera carga; probar recarga offline, conservación de datos, actualización explícita en momento seguro, ambas orientaciones y consola. No prometer persistencia absoluta: ofrecer respaldo. Mantener motor local y sin dependencias de producción. PWA-01: limitar limpieza a cachés propias, no almacenar errores HTTP, esperar escrituras y usar fallback válido. PWA-03: coordinar worker en espera y UI antes de cambiar skipWaiting. PWA-02: instrucciones manuales cuando no exista beforeinstallprompt. PWA-10: comprobar rutas reales de shortcuts. No publicar sin aprobación.
