@@ -470,3 +470,5 @@ Solicitud de Omar: módulo independiente para diseñar tacos, estructuras físic
 ChatGPT, por solicitud directa de Omar. Rama independiente `feature/cue-lab` desde main; núcleo estructural puro, sin tocar motor ni UI inicialmente. P2-01 sigue en su rama. No asumir CUE-01 automáticamente mientras exista este trabajo; revisar PR y checkpoint.
 
 Checkpoint CUE-01: núcleo `src/cue-lab.js` y `tests/cue-lab.test.js` en `feature/cue-lab`, commit `573815813ddd7dbd8cb6ad2cff00d607ef3ab8de`, PR #2. Pruebas estructurales ejecutadas con adaptador JS; falta Node/CI, integración build/UI y revisión cruzada. Mantener ASUMIDA-COLAB; motor intacto.
+
+Checkpoint CUE-01 avanzado: `b473540faebc5e374127cd5aa2474ac21e689a59` en PR #2. Capas concéntricas, hueco variable, contrapesos puntuales, inercia axial/transversal y EI local mediante cuadratura. 23 aserciones aprobadas con adaptador JS; Node/CI pendientes. EI supone adherencia perfecta y módulo efectivo nominal; contrapesos puntuales no aportan inercia axial propia. Próximo: editor gráfico, integración build y CI, revisión Claude. No modificar motor todavía.
