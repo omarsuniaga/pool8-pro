@@ -18,6 +18,25 @@ function rack(seed){
   for(let i=0;i<5;i++)for(let j=0;j<=i;j++)bs.push(mk(order[idx++],W*0.75+i*R*Math.sqrt(3)*1.0004,H/2+(j-i/2)*2*R*1.0004));
   return bs;
 }
+// Bola 9: rombo determinista; la 1 en el vértice y la 9 en el centro.
+function rack9(seed){
+  const r=rng(seed),rest=[2,3,4,5,6,7,8];
+  for(let i=rest.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
+  const bs=[mk(0,W*.25,H/2)];let idx=0;
+  for(let i=0;i<5;i++){const count=3-Math.abs(i-2);for(let j=0;j<count;j++){
+    const n=i===0?1:i===2&&j===1?9:rest[idx++];
+    bs.push(mk(n,W*.75+i*R*Math.sqrt(3)*1.0004,H/2+(j-(count-1)/2)*2*R*1.0004));
+  }}return bs;
+}
+// Reponer la 9 embocada en falta; buscar desde el punto de pie sin solapar.
+function spot9(bs){
+  const b=bs.find(o=>o.n===9);if(!b)return false;
+  for(let i=0;i<100;i++)for(const sign of [1,-1]){
+    const x=W*.75+sign*i*R;if(x<R||x>W-R)continue;
+    if(bs.some(o=>o!==b&&!o.in&&Math.hypot(o.x-x,o.y-H/2)<2.02*R))continue;
+    Object.assign(b,mk(9,x,H/2));return true;
+  }return false;
+}
 /* Impacto del taco: impulso J (por unidad de masa) a lo largo del eje del taco inclinado e grados,
    aplicado en el punto r de la superficie. v = J horizontal, w = (5/2R^2) r x J  (I = 2/5 m R^2). */
 function strike(bs,sh){
@@ -98,15 +117,23 @@ function simulate(bs0,sh,tr){
   for(let k=0;k<40000;k++){const any=step(bs,ev);if(T&&k%8===0)for(const b of bs)if(b.m&&!b.in)(T[b.n]||(T[b.n]=[])).push(b.x,b.y);if(!any)break;}
   return{bs,ev,T};
 }
-function legalSet(bs,group){
+function legalSet(bs,group,opts={}){
   const on=bs.filter(b=>!b.in&&b.n!==0);
+  if(opts.game==='9')return on.length?[Math.min(...on.map(b=>b.n))]:[];
   if(!group)return on.filter(b=>b.n!==8).map(b=>b.n);
   const mine=on.filter(b=>group==='solid'?isSolid(b.n):isStripe(b.n)).map(b=>b.n);
   return mine.length?mine:(on.some(b=>b.n===8)?[8]:[]);
 }
-function judge(legal,group,isBreak,res){
+function judge(legal,group,isBreak,res,opts={}){
   const ev=res.ev,pots=ev.pots,first=ev.first,scratch=pots.includes(0),eight=pots.includes(8);
   let foul=scratch,why=scratch?'blanca embocada':'';
+  if(opts.game==='9'){
+    if(!foul&&first==null){foul=true;why='no tocaste ninguna bola';}
+    else if(!foul&&!legal.includes(first)){foul=true;why='primero tocaste la bola '+first;}
+    else if(!foul&&!pots.length&&!ev.railAfter){foul=true;why='ninguna bola tocó banda';}
+    const nine=pots.includes(9),win=nine&&!foul;
+    return{foul,why,win,lose:false,group:null,cont:!foul&&pots.some(n=>n!==0),scratch,eightBreak:false,nineSpot:nine&&foul};
+  }
   if(!isBreak&&!foul){
     if(first==null){foul=true;why='no tocaste ninguna bola';}
     else if(!legal.includes(first)){foul=true;why='primero tocaste la bola '+first;}
@@ -180,14 +207,14 @@ function placements(bs,legal){
   return out.sort((a,b)=>b.ease-a.ease).slice(0,30);
 }
 function evalShot(bs,st,legal,sh,c){
-  const r=simulate(bs,sh,false),j=judge(legal,st.group,false,r);
+  const r=simulate(bs,sh,false),j=judge(legal,st.group,false,r,st);
   if(j.lose||!j.cont)return null;
   if(st.targets&&!r.ev.pots.includes(c.n))return null;
   if(st.pocket!=null&&r.ev.pk[c.n]!==st.pocket)return null;
   if(st.bankOnly&&!(r.ev.br[c.n]>=1))return null;
   const cueEnd=[r.bs[0].x,r.bs[0].y];
   if(j.win)return{score:100,shot:sh,c,j,next:null,be:1,cueEnd,pots:r.ev.pots};
-  const ni=nextInfo(r.bs,legalSet(r.bs,st.drill?null:j.group)),be=ni.best?ni.best.ease:0;
+  const ni=nextInfo(r.bs,legalSet(r.bs,st.drill?null:j.group,st)),be=ni.best?ni.best.ease:0;
   const score=1+2.5*be+0.06*Math.min(ni.count,5)-0.12*sh.p+(r.ev.pots.includes(c.n)?0.15:0)+0.05*(r.ev.pots.length-1);
   return{score,shot:sh,c,j,next:ni.best,be,cueEnd,pots:r.ev.pots};
 }
@@ -195,22 +222,22 @@ const posScore=be=>Math.min(100,Math.round(be/0.7*100));
 function pack(t,extra){
   return Object.assign({success:true,shot:t.shot,meta:{n:t.c.n,k:t.c.k,cut:t.c.cut,bank:t.c.bank,dc:t.c.dc},next:t.next,win:!!(t.j&&t.j.win),group:t.j?t.j.group:null,cueEnd:t.cueEnd,pots:t.pots,rob:t.rob,pos:posScore(t.be)},extra||{});
 }
-function solveBreak(bs,prog){
+function solveBreak(bs,prog,st={}){
   const objs=bs.filter(b=>b.n!==0&&!b.in),apex=objs.reduce((a,b)=>b.x<a.x?b:a);
   const res=[];let done=0;const total=9*5*2;
   for(const dy of [-0.45,-0.34,-0.22,-0.11,0,0.11,0.22,0.34,0.45]){const cue=[W*0.25,H/2+dy],base=Math.atan2(apex.y-cue[1],apex.x-cue[0]);
     for(const dd of [-0.006,-0.003,0,0.003,0.006])for(const b of [-0.3,0]){
-      const sh={aim:base+dd,p:1,s:0,b,cue},r=simulate(bs,sh,false),j=judge([],null,true,r);done++;
+      const sh={aim:base+dd,p:1,s:0,b,cue},r=simulate(bs,sh,false),j=judge(legalSet(bs,null,st),null,true,r,st);done++;
       if(prog&&done%10===0)prog(done,total);
-      if(j.scratch||j.eightBreak)continue;
-      const obj=r.ev.pots.filter(n=>n!==0&&n!==8),ni=nextInfo(r.bs,legalSet(r.bs,null)),be=ni.best?ni.best.ease:0;
-      res.push({score:(obj.length?3:0)+0.2*obj.length+2.5*be,shot:sh,pots:r.ev.pots,cueEnd:[r.bs[0].x,r.bs[0].y],next:ni.best,be,ok:obj.length>0});}}
+      if(j.foul||j.eightBreak)continue;
+      const obj=r.ev.pots.filter(n=>n!==0&&(st.game==='9'||n!==8)),ni=nextInfo(r.bs,legalSet(r.bs,null,st)),be=ni.best?ni.best.ease:0;
+      res.push({score:(j.win?100:0)+(obj.length?3:0)+0.2*obj.length+2.5*be,shot:sh,pots:r.ev.pots,cueEnd:[r.bs[0].x,r.bs[0].y],next:ni.best,be,ok:obj.length>0});}}
   res.sort((a,b)=>b.score-a.score);const t=res[0];if(!t)return null;
   return{success:t.ok,isBreak:true,shot:t.shot,meta:null,next:t.next,cueEnd:t.cueEnd,pots:t.pots,pos:posScore(t.be),group:null};
 }
 function solve(bs,st,prog){
-  if(st.isBreak)return solveBreak(bs,prog);
-  const legal=st.targets||legalSet(bs,st.group);if(!legal.length)return null;
+  if(st.isBreak)return solveBreak(bs,prog,st);
+  const legal=st.targets||legalSet(bs,st.group,st);if(!legal.length)return null;
   let list=st.bankOnly?cands(bs,legal,null,true):st.inHand?placements(bs,legal):cands(bs,legal,null,false);
   if(!st.inHand&&!st.bankOnly&&list.length<3)list=list.concat(cands(bs,legal,null,true));
   if(st.pocket!=null)list=list.filter(c=>c.k===st.pocket);
@@ -231,9 +258,9 @@ function solve(bs,st,prog){
   if(top.length)return pack(top[0]);
   const c=st.inHand?[bs[0].x,bs[0].y]:null,cp=[bs[0].x,bs[0].y];
   for(const n of legal){const o=bs.find(b=>b.n===n);if(!o||!clearPath(bs,cp,[o.x,o.y],[0,n]))continue;
-    for(const p of [0.25,0.4,0.6]){const sh={aim:Math.atan2(o.y-cp[1],o.x-cp[0]),p,s:0,b:0,cue:c},r=simulate(bs,sh,false),j=judge(legal,st.group,false,r);
+    for(const p of [0.25,0.4,0.6]){const sh={aim:Math.atan2(o.y-cp[1],o.x-cp[0]),p,s:0,b:0,cue:c},r=simulate(bs,sh,false),j=judge(legal,st.group,false,r,st);
       if(!j.foul&&!j.lose)return{success:false,safety:true,shot:sh,meta:{n,k:-1,cut:0,bank:null},next:null,cueEnd:[r.bs[0].x,r.bs[0].y],pots:r.ev.pots,pos:0,group:j.group};}}
   return null;
 }
-return{setPhys,PK,mkC,W,H,R,PAIM,spd,clone,mk,rack,strike,step,simulate,newEv,legalSet,judge,cands,nextInfo,solve,clearPath,posScore,isSolid,isStripe};
+return{setPhys,PK,mkC,W,H,R,PAIM,spd,clone,mk,rack,rack9,spot9,strike,step,simulate,newEv,legalSet,judge,cands,nextInfo,solve,clearPath,posScore,isSolid,isStripe};
 }

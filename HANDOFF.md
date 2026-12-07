@@ -397,3 +397,81 @@ Antes de dar algo por terminado:
 5. Todo el texto nuevo está en español y es claro para un jugador, sin jerga de programación.
 6. Has subido `V` en `sw.js`, hecho push a `main` y comprobado que Netlify publicó.
 7. Has informado a Omar en español, con un resumen corto de qué cambió y cómo probarlo en el teléfono.
+
+
+## 8. Cola persistente de desarrollo autónomo
+
+Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones anteriores. Consultar la rama activa y los PR antes de escribir. No publicar ni fusionar a main sin aprobación de Omar; el criterio 7.6 queda reservado para la publicación autorizada.
+
+| ID | Referencia | Tarea | Estado |
+|---|---|---|---|
+| P2-01 | 6.1 | Validar bola 9 en móvil y solver | EN VALIDACIÓN |
+| PWA-01 | 9 | Caché aislada, respuestas válidas y fallback offline | PENDIENTE |
+| PWA-02 | 9 | Instalación asistida Android/iOS | PENDIENTE |
+| PWA-03 | 9 | Actualización controlada sin interrumpir partidas | PENDIENTE |
+| PWA-04 | 9 | Versión visible | PENDIENTE |
+| PWA-05 | 9 | Indicador offline | PENDIENTE |
+| PWA-06 | 9 | Iconos y capturas verificadas | PENDIENTE |
+| PWA-07 | 9 | Persistencia y respaldo | PENDIENTE |
+| PWA-08 | 9 | Pruebas PWA Playwright | PENDIENTE |
+| PWA-09 | 9 | Rendimiento y accesibilidad | PENDIENTE |
+| PWA-10 | 9 | Accesos directos | PENDIENTE |
+| CUE-01 | 10 | Arquitectura modular y compatibilidad con taco actual | ASUMIDA-COLAB |
+| CUE-02 | 10 | Catálogo de materiales y componentes con unidades | PENDIENTE |
+| CUE-03 | 10 | Editor paramétrico y representación gráfica | PENDIENTE |
+| CUE-04 | 10 | Modelo físico de impacto y efectos calibrado | PENDIENTE |
+| CUE-05 | 10 | Banco comparativo y pruebas reproducibles | PENDIENTE |
+| CUE-06 | 10 | Guardar, importar y compartir diseños | PENDIENTE |
+| P5-01 | 6.7 | Compartir posiciones por enlace | PENDIENTE |
+| P4-01 | 6.5 | Detectar debilidades | PENDIENTE |
+| P4-02 | 6.5 | Rachas | PENDIENTE |
+| P4-03 | 6.7 | Corrección visual | PENDIENTE |
+| P4-04 | 6.5 | Rutina diaria | PENDIENTE |
+| P3-01 | 6.4 | Personalidades PC | PENDIENTE |
+| P5-02 | 6.6 | Teoría de salto | PENDIENTE |
+| P3-02 | 6.4 | Combinaciones | PENDIENTE |
+| P3-03 | 6.4 | Kicks | PENDIENTE |
+| P3-04 | 6.4 | Defensas | PENDIENTE |
+| P4-05 | 6.5 | Ejercicios adaptativos | PENDIENTE |
+| P5-03 | 6.7 | Editor | PENDIENTE |
+| P5-04 | 6.7 | Exportar repeticiones | PENDIENTE |
+| P5-05 | 6.7 | Playwright | PENDIENTE |
+| P2-02 | 6.2 | Mandíbulas | PENDIENTE |
+| P2-03 | 6.3 | Transferencia de efecto | PENDIENTE |
+| P3-05 | 6.4 | Planificación múltiple | PENDIENTE |
+| P3-06 | 6.4 | Autoaprendizaje | PENDIENTE |
+| P5-06 | 6.7 | Rendimiento, modularidad y accesibilidad | PENDIENTE |
+| P5-07 | 6.6 | Evaluar salto real | PENDIENTE |
+
+### Protocolo de recuperación
+
+- Una sola tarea ASUMIDA o EN VALIDACIÓN. Confirmar su estado en un commit antes de implementar.
+- Reconciliar HANDOFF con Git, PR y CI al inicio; no asumir que una interrupción fue causada por tokens.
+- Guardar incrementos pequeños con ID de tarea y checkpoint; comprobar SHA antes de escribir. Si hay otra sesión activa, no competir por la rama.
+- TERMINADA exige pruebas y criterios verificables; si faltan pruebas, EN VALIDACIÓN. BLOQUEADA exige causa y acción necesaria; solo avanzar otra independiente si es seguro.
+- Si quedan recursos tras cerrar una tarea, asumir la siguiente. Si se interrumpe, retomar la misma en la próxima sesión.
+
+### Checkpoint inicial
+
+- Tarea: P2-01. Rama: `feature/phase2-nine-ball`. PR: #1.
+- Implementación previa: rack y reglas de bola 9, selector, marcador y solver básico. CI del commit `09732eef07895e4b8f184fe9d78fb5197212a0fd` aprobada; 29 pruebas del motor reportadas.
+- Pendiente: comprobar estado actual, pruebas de solver bola 9 de extremo a extremo, interfaz horizontal y vertical, y corregir regresiones. No afirmar validación móvil sin evidencia.
+- Próximo paso: revisar PR y ejecutar o habilitar pruebas reproducibles de interfaz; si el entorno no lo permite, documentar bloqueo y mantener la validación pendiente.
+
+## 9. Consolidación PWA (aprobada por Omar)
+
+Prioridad tras P2-01; adelantar infraestructura Playwright P5-05 como dependencia de validación de P2-01 y PWA-08, sin duplicar trabajo. Verificar instalación real Android/iOS/escritorio, manifest e iconos, contexto seguro, registro SW y offline tras primera carga; probar recarga offline, conservación de datos, actualización explícita en momento seguro, ambas orientaciones y consola. No prometer persistencia absoluta: ofrecer respaldo. Mantener motor local y sin dependencias de producción. PWA-01: limitar limpieza a cachés propias, no almacenar errores HTTP, esperar escrituras y usar fallback válido. PWA-03: coordinar worker en espera y UI antes de cambiar skipWaiting. PWA-02: instrucciones manuales cuando no exista beforeinstallprompt. PWA-10: comprobar rutas reales de shortcuts. No publicar sin aprobación.
+
+## 10. Laboratorio de tacos
+
+Solicitud de Omar: módulo independiente para diseñar tacos, estructuras físicas y materiales. Crear módulo fuente separado integrado por build.py sin dependencias de producción; preservar taco predeterminado y calibración existente. Separar geometría, materiales, masa/centro de masa, visualización y modelo de impacto. Componentes: suela, virola, flecha, unión, empuñadura, culata, contrapeso y protector. Unidades SI internamente, rangos y procedencia de parámetros; distinguir valores medidos de estimados. Editor paramétrico con perfiles y guardado local versionado; validar importaciones. Banco de pruebas con tiros idénticos y métricas de velocidad, efecto, desviación y repetibilidad; no atribuir ventajas por material sin calibración. Modelo incremental de impacto, masa efectiva, restitución, fricción y límites de deslizamiento; no confundir flexión con desviación ni prometer fidelidad experimental sin mediciones. Mantener motor 2D y determinismo; salto real fuera de alcance inicial. Prioridad después de consolidación PWA, sin interrumpir tarea asumida. No publicar sin aprobación.
+
+### Asignación colaborativa CUE-01
+ChatGPT, por solicitud directa de Omar. Rama independiente `feature/cue-lab` desde main; núcleo estructural puro, sin tocar motor ni UI inicialmente. P2-01 sigue en su rama. No asumir CUE-01 automáticamente mientras exista este trabajo; revisar PR y checkpoint.
+
+Checkpoint CUE-01: núcleo `src/cue-lab.js` y `tests/cue-lab.test.js` en `feature/cue-lab`, commit `573815813ddd7dbd8cb6ad2cff00d607ef3ab8de`, PR #2. Pruebas estructurales ejecutadas con adaptador JS; falta Node/CI, integración build/UI y revisión cruzada. Mantener ASUMIDA-COLAB; motor intacto.
+
+Checkpoint CUE-01 avanzado: `b473540faebc5e374127cd5aa2474ac21e689a59` en PR #2. Capas concéntricas, hueco variable, contrapesos puntuales, inercia axial/transversal y EI local mediante cuadratura. 23 aserciones aprobadas con adaptador JS; Node/CI pendientes. EI supone adherencia perfecta y módulo efectivo nominal; contrapesos puntuales no aportan inercia axial propia. Próximo: editor gráfico, integración build y CI, revisión Claude. No modificar motor todavía.
+
+### P2-01 — checkpoint 2026-12-07
+CI del SHA `9638c1e2d936e9370dbfd56065593afbce508a3e` correcta (run 47786993672). Regresión integral bola 9 desde saque: 30/30 pruebas con adaptador JS, commit `dcc487caa46cb9ae816fd625f89157d3b9a83d0c`. Pendiente CI nueva y validación móvil. Rama `test/playwright-mobile` de Claude activa; no duplicar su infraestructura. CUE-01 colaborativa queda fuera de esta ejecución; no ampliar ingeniería estructural. No fusionar ni publicar.

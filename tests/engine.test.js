@@ -77,6 +77,25 @@ console.log('Reglas');
   ok(j.group === 'stripe' && j.cont, 'mesa abierta: el primer grupo metido se asigna');
 }
 
+console.log('Bola 9');
+{
+ const opt={game:'9'},bs=E.rack9(42),nine=bs.find(b=>b.n===9);
+ ok(bs.length===10&&new Set(bs.map(b=>b.n)).size===10,'rombo de nueve bolas más blanca');
+ ok(bs[1].n===1&&Math.abs(nine.y-H/2)<1e-9&&Math.abs(nine.x-(W*.75+2*R*Math.sqrt(3)*1.0004))<1e-9,'1 delante y 9 en el centro');
+ ok(JSON.stringify(bs)===JSON.stringify(E.rack9(42)),'rombo determinista');
+ ok(E.legalSet(bs,null,opt).join()==='1','primero la menor');
+ bs.find(b=>b.n===1).in=true;
+ ok(E.legalSet(bs,null,opt).join()==='2','siguiente bola después de embocar la 1');
+ const j=(first,pots,railAfter=true,isBreak=false)=>E.judge([1],null,isBreak,{ev:{first,pots,railAfter}},opt);
+ ok(j(2,[9]).foul&&!j(2,[9]).win&&j(2,[9]).nineSpot,'contacto ilegal: reponer 9');
+ ok(j(1,[8]).cont&&!j(1,[8]).win,'la 8 no gana ni pierde');
+ ok(j(1,[9]).win,'combinación o rebote legal a la 9 gana');
+ ok(j(1,[9],true,true).win,'9 legal en el saque gana');
+ ok(j(1,[0,9]).scratch&&!j(1,[0,9]).win&&j(1,[0,9]).nineSpot,'blanca y 9: falta y reposición');
+ ok(j(2,[],true,true).foul,'saque con contacto incorrecto es falta');
+ ok(j(1,[],false).foul,'sin banda ni embocada es falta');
+ nine.in=true;ok(E.spot9(bs)&&!nine.in&&bs.every(b=>b===nine||b.in||Math.hypot(b.x-nine.x,b.y-nine.y)>=2*R),'reposición libre de solapes');
+}
 console.log('Solver');
 E.setPhys(ARCADE);
 {
@@ -92,5 +111,12 @@ E.setPhys(ARCADE);
   ok(won, 'jugada perfecta limpia la mesa desde el saque', n + ' tiros, ' + (Date.now() - t) + ' ms');
 }
 
+
+// P2-01: regresión integral del modo bola 9 desde el saque.
+{
+ const opt={game:'9'};let bs=E.rack9(42),st={game:'9',group:null,isBreak:true,inHand:false},won=false,clean=true,n=0;
+ while(n<16){const pl=E.solve(bs,st);if(!pl){clean=false;break;}const legal=E.legalSet(bs,null,opt),r=run(bs,pl.shot),j=E.judge(legal,null,st.isBreak,r,opt);n++;bs=r.bs;st.isBreak=false;if(j.foul){clean=false;break;}if(j.win){won=true;break;}if(!j.cont){clean=false;break;}}
+ ok(clean&&won,'bola 9: solver completa partida legal desde saque',n+' tiros');
+}
 console.log(`\n${total - fails}/${total} pruebas correctas`);
 process.exit(fails ? 1 : 0);
