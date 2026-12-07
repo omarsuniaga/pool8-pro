@@ -416,6 +416,12 @@ Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones an
 | PWA-08 | 9 | Pruebas PWA Playwright | PENDIENTE |
 | PWA-09 | 9 | Rendimiento y accesibilidad | PENDIENTE |
 | PWA-10 | 9 | Accesos directos | PENDIENTE |
+| CUE-01 | 10 | Arquitectura modular y compatibilidad con taco actual | PENDIENTE |
+| CUE-02 | 10 | Catálogo de materiales y componentes con unidades | PENDIENTE |
+| CUE-03 | 10 | Editor paramétrico y representación gráfica | PENDIENTE |
+| CUE-04 | 10 | Modelo físico de impacto y efectos calibrado | PENDIENTE |
+| CUE-05 | 10 | Banco comparativo y pruebas reproducibles | PENDIENTE |
+| CUE-06 | 10 | Guardar, importar y compartir diseños | PENDIENTE |
 | P5-01 | 6.7 | Compartir posiciones por enlace | PENDIENTE |
 | P4-01 | 6.5 | Detectar debilidades | PENDIENTE |
 | P4-02 | 6.5 | Rachas | PENDIENTE |
@@ -455,3 +461,7 @@ Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones an
 ## 9. Consolidación PWA (aprobada por Omar)
 
 Prioridad tras P2-01; adelantar infraestructura Playwright P5-05 como dependencia de validación de P2-01 y PWA-08, sin duplicar trabajo. Verificar instalación real Android/iOS/escritorio, manifest e iconos, contexto seguro, registro SW y offline tras primera carga; probar recarga offline, conservación de datos, actualización explícita en momento seguro, ambas orientaciones y consola. No prometer persistencia absoluta: ofrecer respaldo. Mantener motor local y sin dependencias de producción. PWA-01: limitar limpieza a cachés propias, no almacenar errores HTTP, esperar escrituras y usar fallback válido. PWA-03: coordinar worker en espera y UI antes de cambiar skipWaiting. PWA-02: instrucciones manuales cuando no exista beforeinstallprompt. PWA-10: comprobar rutas reales de shortcuts. No publicar sin aprobación.
+
+## 10. Laboratorio de tacos
+
+Solicitud de Omar: módulo independiente para diseñar tacos, estructuras físicas y materiales. Crear módulo fuente separado integrado por build.py sin dependencias de producción; preservar taco predeterminado y calibración existente. Separar geometría, materiales, masa/centro de masa, visualización y modelo de impacto. Componentes: suela, virola, flecha, unión, empuñadura, culata, contrapeso y protector. Unidades SI internamente, rangos y procedencia de parámetros; distinguir valores medidos de estimados. Editor paramétrico con perfiles y guardado local versionado; validar importaciones. Banco de pruebas con tiros idénticos y métricas de velocidad, efecto, desviación y repetibilidad; no atribuir ventajas por material sin calibración. Modelo incremental de impacto, masa efectiva, restitución, fricción y límites de deslizamiento; no confundir flexión con desviación ni prometer fidelidad experimental sin mediciones. Mantener motor 2D y determinismo; salto real fuera de alcance inicial. Prioridad después de consolidación PWA, sin interrumpir tarea asumida. No publicar sin aprobación.
