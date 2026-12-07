@@ -79,6 +79,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="qb "  data-q="aim" aria-label="Puntería"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>Puntería</small></button>
     <button class="qb "  data-q="pos" aria-label="Posición"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><small>Posición</small></button>
     <button class="qb "  data-q="vs" aria-label="Contra la PC"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9 13h.01M15 13h.01M9.5 16h5"/><circle cx="12" cy="4" r="1"/></svg><small>vs PC</small></button>
+    <button class="qb" id="bReplay" aria-label="Repetir a cámara lenta"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg><small>Repetir</small></button>
+    <button class="qb "  data-q="edit" aria-label="Editor de posiciones"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/></svg><small>Editor</small></button>
     <button class="qb "  data-q="spin" aria-label="Efectos"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="15" cy="9" r="1.6" fill="currentColor"/><path d="M4 12a8 8 0 0 1 4-7"/></svg><small>Efectos</small></button>
     <button class="qb "  data-q="bank" aria-label="Bandas"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 12 6l8 14"/></svg><small>Bandas</small></button>
     <button class="qb on" id="bAssist" aria-label="Asistente"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/></svg><small>Asistente</small></button>
@@ -212,6 +214,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .thg .zb{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);min-height:0;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(224,49,42,.18);box-shadow:none;border:2px solid rgba(224,49,42,.55)}
 .thg .zb i{display:block;width:12px;height:12px;border-radius:50%;background:#e0312a}
 .thg .zb.on{outline:2px solid var(--gold)}
+.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.palb{min-height:34px;padding:0;border-radius:10px;background:#0f1c31;box-shadow:none}.palb .sl{width:22px;height:22px;font-size:9px}.palb.used{opacity:.35}
+.txt{flex:1;min-width:0;font:600 16px Nunito,sans-serif;background:#0f1c31;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:42px}
+.bankl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.bankl li{display:flex;gap:6px;align-items:center;background:#0f1c31;border-radius:10px;padding:6px 8px}.bankl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.bankl button{min-height:34px;padding:0 10px}
+.tut{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,8,16,.72);z-index:20;padding:16px}.tutc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;width:min(420px,100%)}.tutc h3{font-size:20px;margin-bottom:6px}.tutc p{color:#d6e2f3;margin:0 0 12px}
 .calg{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:end;margin-top:8px}
 .calg label{display:grid;font-size:11px;color:var(--mute);font-weight:800}
 .calg input{font:700 16px Nunito,sans-serif;background:#0f1c31;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;width:100%;min-height:40px}
@@ -220,7 +226,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <aside class="panel" id="panel">
   <div class="ptabs"><button id="tabCoach" class="alt on">Entrenador</button><button id="tabStats" class="alt">Estadísticas</button><button id="pClose" class="alt ic" aria-label="Cerrar panel"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="vCoach">
+    <div class="sec" id="secEdit" style="display:none"><h3 id="edTitle">Editor</h3><div id="edBody"></div><h3 style="margin-top:10px;font-size:15px">Tus posiciones guardadas</h3><ul id="edBank" class="bankl"></ul></div>
     <div class="sec" id="secVs" style="display:none"><h3>Contra la PC</h3>
+      <div class="seg" id="vsOpp" style="margin-bottom:8px"><button class="alt" data-opp="cpu">Contra la PC</button><button class="alt" data-opp="human">2 jugadores</button></div>
       <div class="big" id="vsScore" style="font-size:24px">Tú 0 – 0 PC</div>
       <p id="vsInfo" style="font-size:13.5px"></p>
       <div class="seg" id="vsLv" style="flex-wrap:wrap"></div>
@@ -264,6 +272,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cuecard small{grid-column:1/-1;color:var(--mute);font-size:11.5px}
 .felt{width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;box-shadow:none;border:2px solid rgba(255,255,255,.3)}
 </style>
+<div id="tut" class="tut" role="dialog" aria-label="Tutorial"><div class="tutc"><h3 id="tutT"></h3><p id="tutP"></p><div class="row"><button class="alt" id="tutSkip">Saltar</button><button class="green" id="tutNext">Siguiente</button></div></div></div>
 <div class="menu" id="menu" role="dialog" aria-label="Menú">
   <div class="mcard">
     <div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:24px">Pool 8 <span style="color:var(--gold)">Pro</span></h2><button id="mClose" class="alt ic" aria-label="Cerrar"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -272,6 +281,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button data-mode="game"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="2.2"/><circle cx="12" cy="14.5" r="2.6"/></svg><span>Partida de bola 8<small>Con tiro perfecto y jugada perfecta desde el saque</small></span></button>
       <button data-mode="aim" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Ejercicio: puntería<small>10 cortes de 0° a 60° a una tronera marcada</small></span></button>
       <button data-mode="pos" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span>Ejercicio: posición<small>Emboca y deja la blanca en la zona verde</small></span></button>
+      <button data-mode="edit" class="alt"><span>Editor y banco de posiciones<small>Copia una posición de 8 Ball Pool, guárdala y practícala</small></span></button>
       <button data-mode="vs" class="green"><span>Jugar contra la PC<small>5 niveles + adaptativo: la PC también falla</small></span></button>
       <button data-mode="spin" class="alt"><span>Efectos de la bola blanca<small>Teoría + 10 tiros: seco, retroceso, seguimiento, 90° y efecto en banda</small></span></button>
       <button data-mode="bank" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 12 6l8 14"/></svg><span>Ejercicio: bandas<small>Mete la bola con al menos una banda (rombos)</small></span></button>
@@ -289,6 +299,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="row" style="margin-top:8px"><button id="tClock" class="alt">Reloj de tiro</button><button id="tMute" class="alt">Sonido</button></div>
     <h3 id="instSec">Instalar en el teléfono</h3>
     <p style="color:var(--mute);font-size:13px;margin:0">Android (Chrome): pulsa el botón verde <b>Instalar</b> de la barra o menú ⋮ → <b>Instalar app</b>. iPhone (Safari): botón <b>Compartir</b> → <b>Agregar a pantalla de inicio</b>. Abierta desde el icono se juega a pantalla completa y funciona sin conexión.</p>
+    <div class="row" style="margin-top:10px"><button class="alt" id="bTut">Ver tutorial</button></div>
     <h3>Tiempo por turno (contra la PC)</h3>
     <div class="seg" id="ttSeg"><button class="alt" data-tt="15">15 s</button><button class="alt" data-tt="30">30 s</button><button class="alt" data-tt="45">45 s</button><button class="alt" data-tt="60">60 s</button><button class="alt" data-tt="0">Sin límite</button></div>
     <h3>Mesa</h3>
@@ -551,7 +562,7 @@ const COL={1:'#f5c518',2:'#1f5fd1',3:'#e0312a',4:'#6b2fa3',5:'#ff7f1e',6:'#139a5
 const PN=['esquina inferior izquierda','central inferior','esquina inferior derecha','esquina superior izquierda','central superior','esquina superior derecha'];
 const PDRAW=[[0,0],[W/2,-0.025],[W,0],[0,H],[W/2,H+0.025],[W,H]];
 const RN=['inferior','superior','izquierda','derecha'];
-const MODES={vs:'Contra la PC',game:'Partida',aim:'Puntería',pos:'Posición',bank:'Bandas',lab:'Calibrar',spin:'Efectos'};
+const MODES={edit:'Editor',free:'Práctica libre',vs:'Contra la PC',game:'Partida',aim:'Puntería',pos:'Posición',bank:'Bandas',lab:'Calibrar',spin:'Efectos'};
 const $=id=>document.getElementById(id);
 const PLAYI="<svg class=\"ti\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4v16l13-8z\" fill=\"currentColor\"/></svg>",STOPI="<svg class=\"ti\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg>";
 const cv=$('cv'),cx=cv.getContext('2d'),app=$('app');
@@ -619,7 +630,7 @@ const S=(x,y)=>V.rot?[V.ox+(H-y+RAIL)*V.sc,V.oy+(W-x+RAIL)*V.sc]:[V.ox+(x+RAIL)*
 function toPhys(e){const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
   return V.rot?[W+RAIL-(py-V.oy)/V.sc,H+RAIL-(px-V.ox)/V.sc]:[(px-V.ox)/V.sc-RAIL,H+RAIL-(py-V.oy)/V.sc];}
 function resize(){
-  dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;cv.width=Math.max(1,cw*dpr);cv.height=Math.max(1,ch*dpr);
+  dpr=Math.min(window.devicePixelRatio||1,dprCap);const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;cv.width=Math.max(1,cw*dpr);cv.height=Math.max(1,ch*dpr);
   const TW=W+2*RAIL,TH=H+2*RAIL,pad=4;V.rot=Math.min((cw-8)/TH,(ch-8)/TW)>Math.min((cw-8)/TW,(ch-8)/TH)*1.02;
   const vsm=mode==='vs',top=vsm?50:0;let tube=0;
   for(let it=0;it<2;it++){const aw=cw-tube,ah=ch-top;
@@ -813,7 +824,8 @@ function sbRow(who){const g=who==='me'?st.gMe:st.gCpu,potted=n=>{const b=st.bs.f
 function renderSb(){if(mode!=='vs')return;const L=curLevel();
   $('sbMe').innerHTML=sbRow('me');$('sbCpu').innerHTML=sbRow('cpu');
   const gName=g=>g?g==='solid'?'lisas':'rayadas':'';
-  $('sbNMe').textContent='Tú'+(st.gMe?' · '+gName(st.gMe):'')+` · ${vs.me}`;$('sbNCpu').textContent=`${vs.cpu} · PC ${L.name}`+(st.gCpu?' · '+gName(st.gCpu):'');
+  const h2=vs.opp==='human';$('sbNMe').textContent=(h2?'Jugador 1':'Tú')+(st.gMe?' · '+gName(st.gMe):'')+` · ${vs.me}`;$('sbNCpu').textContent=`${vs.cpu} · `+(h2?'Jugador 2':`PC ${L.name}`)+(st.gCpu?' · '+gName(st.gCpu):'');
+
   $('avMe').classList.toggle('on',st.turn==='me'&&!st.over);$('avCpu').classList.toggle('on',st.turn==='cpu'&&!st.over);
   $('sbC').innerHTML=st.over?'FIN':st.inHand?'Bola<br>en mano':st.isBreak?'Saque':(st.gMe?'VS':'Mesa<br>abierta');}
 let turnT=store.get('pool8tt',30),tLeft=0,tVer=-1;
@@ -822,7 +834,9 @@ function tickTurn(dt){if(mode!=='vs'){return;}const rm=$('rtMe'),rc=$('rtCpu');
   if(tVer!==st.ver){tVer=st.ver;tLeft=turnT;}
   if(!anim&&!menu.classList.contains('open'))tLeft-=dt;const f=Math.max(0,tLeft/turnT),el=st.turn==='me'?rm:rc,ot=st.turn==='me'?rc:rm;
   el.style.strokeDashoffset=119.4*(1-f);el.style.stroke=f<0.25?'var(--red)':f<0.5?'var(--gold)':'var(--green)';ot.style.strokeDashoffset=119.4;
-  if(tLeft<=0&&st.turn==='me'&&!anim&&!busy){drag=null;dragP=null;st.turn='cpu';st.inHand=true;st.group=st.gCpu;st.ver++;flash('Se acabó tu tiempo: bola en mano para la PC',2600);vs.why='Se acabó tu tiempo de turno.';renderVs();status();setTimeout(cpuTurn,900);}}
+  if(tLeft<=0&&(st.turn==='me'||vs.opp==='human')&&!anim&&!busy){drag=null;dragP=null;const was=st.turn;st.turn=was==='me'?'cpu':'me';st.inHand=true;st.group=st.turn==='me'?st.gMe:st.gCpu;st.ver++;
+    flash(`Se acabó el tiempo de ${pName(was)}: bola en mano para ${pName(st.turn)}`,2600);vs.why='Se acabó el tiempo del turno.';renderVs();status();setTimeout(cpuTurn,900);}}
+function pName(t){return t==='me'?(vs.opp==='cpu'?'ti':'Jugador 1'):(vs.opp==='cpu'?'la PC':'Jugador 2');}
 function drawDrill(){const c=drill&&drill.cur;if(!c)return;const o=st.bs.find(b=>b.n===c.n);
   pocketMark(c.k,'#3ea6ff');if(o&&!o.in)ring([o.x,o.y],R*1.5,'#3ea6ff',2,[4,3]);
   if(c.zone)ring(c.zone,0.12,'rgba(51,209,122,.95)',2,[6,4],'rgba(51,209,122,.18)');}
@@ -831,7 +845,7 @@ function draw(){
   if(trailsLast&&!anim)for(const n in trailsLast)ballPath(trailsLast[n],+n,1.4,0.4);
   if(anim)for(const n in anim.tr)ballPath(anim.tr[n],+n,1.6,0.55);
   const idle=!anim&&!st.over&&!st.bs[0].in&&!busy;
-  drawDrill();drawTube();
+  drawDrill();drawTube();drawCall();
   if(idle&&hint&&hint.ver===st.ver)drawHint();
   if(idle){if(glvl===2||spinOpen())realTrace();else drawGuide();}
   {const bl=(anim?anim.bs:st.bs).filter(b=>!b.in);for(const b of bl)drawShadow(b);for(const b of bl)drawBall(b);}
@@ -862,12 +876,14 @@ function drawPower(){const p=dragP!=null?dragP:ctl.p,h=horizP(),pc=(p*100).toFix
 /* ---------- tiros ---------- */
 function cutNow(){const c=st.bs[0],d=[Math.cos(ctl.aim),Math.sin(ctl.aim)],h=rayBalls([c.x,c.y],d,[0]),w=rayWall([c.x,c.y],d);if(!h.b||h.t>w.t)return null;const g=[c.x+d[0]*h.t,c.y+d[1]*h.t],n=[(h.b.x-g[0])/(2*R),(h.b.y-g[1])/(2*R)];return Math.acos(Math.max(-1,Math.min(1,d[0]*n[0]+d[1]*n[1])));}
 function shoot(sh,plan){
-  if(anim||busy||st.over||st.bs[0].in)return;
+  if(anim||busy||st.over||st.bs[0].in||mode==='edit')return;
+  if(needCall()&&st.call==null){flash('Canta la tronera: toca la tronera donde meterás la 8',2400);return;}
   const cut=sh===null?null:cutNow();
   if(mode==='game'){hist.push(snap());if(hist.length>60)hist.shift();}
+  lastShot={pre:E.clone(st.bs),sh:Object.assign({},sh),post:null};const call=st.call;st.call=null;
   const bs=E.clone(st.bs),ev=E.newEv();ev.snd=[];sfx(4,E.spd(sh.p));if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}E.strike(bs,sh);
   ctl.s=0;ctl.b=0;ctl.e=0;$('elev').value=0;$('elevV').textContent='0°';drawSpin();
-  anim={sh,bs,ev,si:0,legal:E.legalSet(st.bs,st.group),wasBreak:st.isBreak,ver:st.ver,plan,tr:{},k:0,auto:!!plan&&auto,cut};
+  anim={call,sh,bs,ev,si:0,legal:E.legalSet(st.bs,st.group),wasBreak:st.isBreak,ver:st.ver,plan,tr:{},k:0,auto:!!plan&&auto,cut};
   realCache=null;status();
 }
 const manual=()=>({aim:ctl.aim,p:ctl.p,s:ctl.s,b:ctl.b,e:ctl.e||0,cue:null});
@@ -875,10 +891,12 @@ function freeSpot(x,y,bs){let px=x;while(bs.some(b=>!b.in&&b.n!==0&&Math.hypot(b
 function saveStats(){store.set('pool8stats',stats);if($('vStats').style.display!=='none')renderStats();}
 function recShot(cut,made){if(cut==null)return;stats.shots++;if(made)stats.made++;const i=Math.min(4,Math.floor(cut*180/Math.PI/15));stats.cuts[i][0]++;if(made)stats.cuts[i][1]++;saveStats();}
 function finish(){
-  const a=anim;st.bs=a.bs;trailsLast={};for(const n in a.tr)if(+n===0||a.ev.pots.includes(+n)||+n===a.ev.first)trailsLast[n]=a.tr[n];anim=null;
+  if(anim.replay){const a=anim;anim=null;st.bs=replayRestore.bs;trailsLast={};for(const n in a.tr)trailsLast[n]=a.tr[n];flash('Fin de la repetición',1200);status();return;}
+  const a=anim;st.bs=a.bs;if(lastShot)lastShot.post=E.clone(a.bs);trailsLast={};for(const n in a.tr)if(+n===0||a.ev.pots.includes(+n)||+n===a.ev.first)trailsLast[n]=a.tr[n];anim=null;
+  if(mode==='free')return finishFree(a);
   if(mode==='vs')return finishVs(a);
   if(mode!=='game')return finishDrill(a);
-  const j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});
+  const j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});callRule(j,a);
   st.isBreak=false;st.shots++;st.group=j.group;st.ver++;
   if(j.eightBreak){const e=st.bs.find(b=>b.n===8);e.in=false;e.y=H/2;e.x=freeSpot(W*0.75,H/2,st.bs);}
   if(j.scratch){const c=st.bs[0];c.in=false;c.y=H/2;c.x=W*0.25;while(st.bs.some(b=>b.n&&!b.in&&Math.hypot(b.x-c.x,b.y-c.y)<2.05*R))c.y+=2.1*R;}
@@ -896,7 +914,7 @@ function finish(){
 async function grade(j,a){
   const h=hint&&hint.ver===a.ver?hint:null;let t='',sc=0;
   if(j.win){t='¡Metiste la 8 y ganaste la partida!';sc=100;}
-  else if(!j.cont)t=(j.foul?'Falta: '+j.why+'.':'No embocaste una bola de tu grupo.')+(h?' El tiro ideal era: '+explain(h.plan):'');
+  else if(!j.cont){t=(j.foul?'Falta: '+j.why+'.':'No embocaste una bola de tu grupo.');const an=analyzeMiss(lastShot,a.ev);if(an)t+=' '+an;if(h)t+=' El tiro ideal era: '+explain(h.plan);}
   else{const r=await ask({type:'eval',bs:st.bs,group:st.group});sc=E.posScore(r.best?r.best.ease:0);stats.posN++;stats.posSum+=sc;saveStats();
     t=`Embocaste. Posición para el siguiente tiro: <b>${sc}/100</b>`+(r.best?` (bola ${r.best.n} a la ${PN[r.best.k]}, corte ${deg(r.best.cut)}°).`:'. No te quedó tiro directo.');
     if(h){const d=Math.hypot(st.bs[0].x-h.plan.cueEnd[0],st.bs[0].y-h.plan.cueEnd[1])*100;t+=` Tu blanca quedó a <b>${Math.round(d)} cm</b> del punto ideal (ideal ${h.plan.pos}/100).`+(d<10?' ¡Excelente control!':d<30?' Muy cerca.':' Revisa la fuerza y el efecto sugeridos.');}}
@@ -930,7 +948,7 @@ async function solveNow(text,stx,silent){
   const r=await ask({type:'solve',bs:st.bs,st:stx||solveSt()},(d,t)=>{b.textContent=`${text||'Calculando tiro perfecto…'} ${Math.min(99,Math.round(d/t*100))} %`;});
   b.style.display='none';busy=false;status();return r.plan;
 }
-function applyPlan(pl){const sh=pl.shot;ctl.aim=sh.aim;ctl.p=sh.p;ctl.s=sh.s;ctl.b=sh.b;ctl.e=0;$('elev').value=0;$('elevV').textContent='0°';if(sh.cue&&(st.inHand||st.isBreak)){st.bs[0].x=sh.cue[0];st.bs[0].y=sh.cue[1];}drawSpin();}
+function applyPlan(pl){const sh=pl.shot;if(pl.meta&&pl.meta.n===8&&pl.meta.k>=0)st.call=pl.meta.k;ctl.aim=sh.aim;ctl.p=sh.p;ctl.s=sh.s;ctl.b=sh.b;ctl.e=0;$('elev').value=0;$('elevV').textContent='0°';if(sh.cue&&(st.inHand||st.isBreak)){st.bs[0].x=sh.cue[0];st.bs[0].y=sh.cue[1];}drawSpin();}
 let assist=store.get('pool8assist',true);
 async function assistBall(n){
   if(anim||busy||st.over)return;
@@ -956,7 +974,7 @@ async function autoStep(){
   setTimeout(()=>{if(auto)shoot(pl.shot,pl);},Math.max(250,900/spdMul));
 }
 function startAuto(){if(anim||busy||mode!=='game')return;if(st.over)newGame(seed);auto=true;$('bAuto').innerHTML=STOPI+'<small>Detener</small>';logs=[];renderLog();openPanel(true);autoStep();}
-function stopAuto(){auto=false;$('bAuto').innerHTML=PLAYI+'<small>Jugada</small>';}
+function stopAuto(){if(anim&&anim.replay){st.bs=replayRestore.bs;anim=null;}auto=false;$('bAuto').innerHTML=PLAYI+'<small>Jugada</small>';}
 function renderLog(){
   $('logEmpty').style.display=logs.length?'none':'block';
   $('log').innerHTML=logs.map((l,i)=>{const m=l.plan.meta;const title=l.plan.isBreak?'Saque perfecto':l.plan.safety?'Seguridad':`Bola ${m.n} → ${PN[m.k]}`;
@@ -1034,7 +1052,7 @@ const LEVELS=[
  {id:'pro',name:'Pro',elo:1650,aim:0.12,pow:0.015,wild:0.008,think:'pos',
   d:'Casi sin errores. Te deja pocas oportunidades.'},
  {id:'auto',name:'Adaptativo',d:'Se ajusta a tu nivel (Elo) después de cada partida para que el duelo esté parejo.'}];
-let vs={lv:store.get('pool8vslv','auto'),me:0,cpu:0,elo:store.get('pool8elo',1000),why:'',firstBreak:'me'};
+let vs={opp:store.get('pool8opp','cpu'),lv:store.get('pool8vslv','auto'),me:0,cpu:0,elo:store.get('pool8elo',1000),why:'',firstBreak:'me'};
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 function curLevel(){if(vs.lv!=='auto')return LEVELS.find(l=>l.id===vs.lv);
   const L=LEVELS.slice(0,5),e=vs.elo;if(e<=L[0].elo)return L[0];if(e>=L[4].elo)return L[4];
@@ -1042,7 +1060,7 @@ function curLevel(){if(vs.lv!=='auto')return LEVELS.find(l=>l.id===vs.lv);
 function newVs(){stopAuto();mode='vs';drill=null;seed=Math.random()*1e9|0;st=freshState(E.rack(seed),true);st.potOrder=[];st.potMe=[];st.potCpu=[];
   st.turn=vs.firstBreak;st.gMe=null;st.gCpu=null;hist=[];setHint(null);trailsLast=null;logs=[];renderLog();
   const c=st.bs[0];ctl.aim=Math.atan2(H/2-c.y,W*0.75-c.x);ctl.s=0;ctl.b=0;vs.why='';openPanel(false);renderPanel();renderVs();renderSb();status();resize();
-  flash(st.turn==='me'?'Sacas tú':'Saca la PC',1800);if(st.turn==='cpu')setTimeout(cpuTurn,900);}
+  flash(vs.opp==='cpu'?(st.turn==='me'?'Sacas tú':'Saca la PC'):'Saca el '+(st.turn==='me'?'Jugador 1':'Jugador 2'),1800);if(st.turn==='cpu')setTimeout(cpuTurn,900);}
 function renderVs(){if(mode!=='vs')return;const L=curLevel();
   $('vsScore').textContent=`Tú ${vs.me} – ${vs.cpu} PC`;
   $('vsInfo').innerHTML=`Nivel: <b>${vs.lv==='auto'?'Adaptativo ('+L.name+' ≈ '+Math.round(vs.elo)+')':L.name}</b>. ${vs.lv==='auto'?LEVELS[5].d:L.d}<br>Tu Elo: <b>${Math.round(vs.elo)}</b>`;
@@ -1055,7 +1073,7 @@ function fallbackPlan(){const L=E.legalSet(st.bs,st.group),c=st.bs[0];let best=n
   for(const n of L){const o=st.bs.find(b=>b.n===n);if(!o||o.in)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o;}}
   if(!best)return null;return{success:false,safety:true,shot:{aim:Math.atan2(best.y-c.y,best.x-c.x),p:0.35,s:0,b:0,cue:null},meta:{n:best.n,k:-1,cut:0,bank:null},cueEnd:null,pos:0};}
 async function cpuTurn(){
-  if(mode!=='vs'||st.turn!=='cpu'||st.over||anim||busy)return;
+  if(mode!=='vs'||st.turn!=='cpu'||st.over||anim||busy||vs.opp!=='cpu')return;
   const L=curLevel();let pl=null;
   if(L.think==='easy'&&!st.isBreak&&!st.inHand)pl=easyPlan();
   if(!pl){pl=await solveNow(null,undefined,true);}
@@ -1069,11 +1087,12 @@ async function cpuTurn(){
   if(sh.cue&&(st.inHand||st.isBreak)){st.bs[0].x=sh.cue[0];st.bs[0].y=sh.cue[1];}
   const what=pl.isBreak?'Saque':pl.safety?`Seguridad a la bola ${pl.meta.n}`:`Bola ${pl.meta.n} a la ${PN[pl.meta.k]}`+(pl.meta.bank?' por banda':'');
   vs.why=`<b>La PC (${L.name}) intentó:</b> ${what}, fuerza ${Math.round(sh.p*100)} %, ${spinW(sh)}.`+(st.isBreak?'':` Su error de puntería en este tiro: ${Math.abs(err).toFixed(1).replace('.',',')}°.`);
+  if(needCall())st.call=pl.meta&&pl.meta.k>=0?pl.meta.k:pocketAt([st.bs.find(b=>b.n===8).x,st.bs.find(b=>b.n===8).y]);if(st.call<0)st.call=0;
   vs.pending=pl;renderVs();setHint(null);
   ctl.aim=sh.aim;ctl.p=sh.p;ctl.s=sh.s;ctl.b=sh.b;ctl.e=0;drawSpin();
   setTimeout(()=>{if(mode==='vs'&&st.turn==='cpu'&&!st.over)shoot(sh,null);},1000/Math.max(1,spdMul*0.7));}
 function finishVs(a){
-  const shooter=st.turn,j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});
+  const shooter=st.turn,j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});callRule(j,a);
   st.isBreak=false;st.shots++;
   if(j.group&&!st.group){if(shooter==='me'){st.gMe=j.group;st.gCpu=j.group==='solid'?'stripe':'solid';}else{st.gCpu=j.group;st.gMe=j.group==='solid'?'stripe':'solid';}}
   if(j.eightBreak){const e=st.bs.find(b=>b.n===8);e.in=false;e.y=H/2;e.x=freeSpot(W*0.75,H/2,st.bs);}
@@ -1081,16 +1100,16 @@ function finishVs(a){
   const who=shooter==='me'?'Tú':'La PC',objs=a.ev.pots.filter(n=>n);let msg='';
   st.potOrder=(st.potOrder||[]).concat(objs.filter(n=>!(j.eightBreak&&n===8)));
   if(!st.gMe){const own=shooter==='me'?(st.potMe=st.potMe||[]):(st.potCpu=st.potCpu||[]);for(const n of objs)if(n!==8)own.push(n);}
-  if(shooter==='me'&&!a.wasBreak)recShot(a.cut,j.cont);
+  if(shooter==='me'&&!a.wasBreak&&vs.opp==='cpu')recShot(a.cut,j.cont);
   if(j.win||j.lose){st.over=true;const iWin=(shooter==='me')===j.win;if(iWin)vs.me++;else vs.cpu++;
-    const L=curLevel(),Ea=1/(1+Math.pow(10,((L.elo||1000)-vs.elo)/400));vs.elo=Math.max(400,vs.elo+32*((iWin?1:0)-Ea));store.set('pool8elo',vs.elo);
+    if(vs.opp==='cpu'){const L=curLevel(),Ea=1/(1+Math.pow(10,((L.elo||1000)-vs.elo)/400));vs.elo=Math.max(400,vs.elo+32*((iWin?1:0)-Ea));store.set('pool8elo',vs.elo);}
     vs.firstBreak=vs.firstBreak==='me'?'cpu':'me';
     msg=iWin?(j.win?'¡Ganaste la partida!':'La PC metió la 8 antes de tiempo: ¡ganas tú!'):(j.win?'La PC ganó la partida':'Metiste la 8 antes de tiempo: gana la PC');flash(msg,4000);}
   else if(j.cont){msg=`${who}: embocada ${objs.join(', ')}. Sigue tirando.`;flash(shooter==='me'?'¡Bien! Sigues tú':'La PC emboca y sigue',1600);}
-  else{st.turn=shooter==='me'?'cpu':'me';msg=j.foul?`Falta de ${shooter==='me'?'tu parte':'la PC'}: ${j.why}. Bola en mano para ${st.turn==='me'?'ti':'la PC'}.`:`${who} ${objs.length?'no metió una bola de su grupo':'falló'}. Turno de ${st.turn==='me'?'ti':'la PC'}.`;flash(st.turn==='me'?'Tu turno':'Turno de la PC',1600);}
+  else{st.turn=shooter==='me'?'cpu':'me';msg=j.foul?`Falta de ${shooter==='me'?'tu parte':'la PC'}: ${j.why}. Bola en mano para ${st.turn==='me'?'ti':'la PC'}.`:`${who} ${objs.length?'no metió una bola de su grupo':'falló'}. Turno de ${st.turn==='me'?'ti':'la PC'}.`;flash(vs.opp==='cpu'?(st.turn==='me'?'Tu turno':'Turno de la PC'):'Turno del '+(st.turn==='me'?'Jugador 1':'Jugador 2'),1600);}
   st.inHand=!st.over&&j.foul;st.group=st.turn==='me'?st.gMe:st.gCpu;st.ver++;
   if(shooter==='cpu'&&vs.pending){vs.why+=` <b>Resultado:</b> ${j.cont?'le salió':j.foul?'cometió falta':'falló'}.`;vs.pending=null;}
-  else if(shooter==='me')vs.why=msg;
+  else if(shooter==='me'){vs.why=msg;if(!j.cont&&!j.win){const an=analyzeMiss(lastShot,a.ev);if(an)vs.why+=' '+an;}}
   renderVs();renderSb();status();
   if(!st.over&&st.turn==='cpu')setTimeout(cpuTurn,900);
 }
@@ -1144,7 +1163,7 @@ function finishDrill(a){if(mode==='lab')return finishLab(a);
   let pts=ok?100:0,extra='';
   if((drill.type==='pos'||drill.type==='spin')&&ok){const d=Math.hypot(st.bs[0].x-c.zone[0],st.bs[0].y-c.zone[1])*100;pts=50+Math.max(0,Math.round(50-Math.max(0,d-5)*1.4));extra=` La blanca quedó a ${Math.round(d)} cm del centro de la zona verde.`;stats.posN++;stats.posSum+=pts;}
   if(c.hinted)pts=Math.round(pts/2);
-  let why='';if(!ok){if(ev.pots.includes(0))why='La blanca se fue a la tronera.';else if(ev.pots.includes(c.n))why=ev.pk[c.n]!==c.k?`Entró, pero en la ${PN[ev.pk[c.n]]}, no en la marcada.`:'Entró directa: este ejercicio pide al menos una banda.';else why=ev.first!==c.n?'No tocaste la bola objetivo.':'La bola no entró.';}
+  let why='';if(!ok){const an=analyzeMiss(lastShot,a.ev);if(an)why+=an+' ';if(ev.pots.includes(0))why='La blanca se fue a la tronera.';else if(ev.pots.includes(c.n))why=ev.pk[c.n]!==c.k?`Entró, pero en la ${PN[ev.pk[c.n]]}, no en la marcada.`:'Entró directa: este ejercicio pide al menos una banda.';else why=ev.first!==c.n?'No tocaste la bola objetivo.':'La bola no entró.';}
   const first=!c.scored;if(first){c.scored=true;drill.scores.push(pts);recShot(a.cut,ok);}
   st.ver++;status();
   const msg=ok?`¡Dentro! +${pts} pts.`+extra:`Fallaste. ${why}`;
@@ -1176,7 +1195,7 @@ function renderDrill(res){
 
 /* ---------- panel y estadísticas ---------- */
 function openPanel(on){app.classList.toggle('po',on);requestAnimationFrame(resize);}
-function renderPanel(){renderTheory();$('secVs').style.display=mode==='vs'?'block':'none';$('secDrill').style.display=mode==='game'?'none':'block';$('secCoach').style.display=mode==='lab'?'none':'block';$('secLog').style.display=mode==='game'?'block':'none';$('secGrade').style.display=mode==='game'?'block':'none';if(mode==='vs')$('secDrill').style.display='none';}
+function renderPanel(){renderTheory();renderEdit();$('secVs').style.display=mode==='vs'?'block':'none';$('secDrill').style.display=mode==='game'?'none':'block';$('secCoach').style.display=mode==='lab'?'none':'block';$('secLog').style.display=mode==='game'?'block':'none';$('secGrade').style.display=mode==='game'?'block':'none';if(mode==='vs'||mode==='edit'||mode==='free'){$('secDrill').style.display='none';}if(mode==='edit'||mode==='free')$('secCoach').style.display=mode==='free'?'block':'none';$('vsOpp')&&document.querySelectorAll('[data-opp]').forEach(b=>b.classList.toggle('on',b.dataset.opp===vs.opp));}
 function showTab(t){$('vCoach').style.display=t==='coach'?'block':'none';$('vStats').style.display=t==='stats'?'block':'none';$('tabCoach').classList.toggle('on',t==='coach');$('tabStats').classList.toggle('on',t==='stats');if(t==='stats')renderStats();}
 function renderStats(){
   const pct=(m,a)=>a?Math.round(m/a*100):0,lab=['0–15°','15–30°','30–45°','45–60°','60°+'];
@@ -1186,40 +1205,148 @@ function renderStats(){
   <div class="sec"><h3>Por ángulo de corte</h3><div class="bars">${bars}</div><p style="margin-top:8px">${weak&&weak.p<2?`Tu punto débil: cortes de ${lab[weak.i]}. Haz rondas de puntería para subirlo.`:'Juega al menos 3 tiros por rango para ver tu punto débil.'}</p></div>
   <div class="sec"><h3>Posición</h3><p><span class="big">${stats.posN?Math.round(stats.posSum/stats.posN):0}</span>/100 de media en ${stats.posN} tiros</p></div>
   <div class="sec"><h3>Récords</h3><p>Puntería: <b>${stats.best.aim||0}</b> · Posición: <b>${stats.best.pos||0}</b> · Bandas: <b>${stats.best.bank||0}</b> (de 1000)<br>Partidas ganadas: <b>${stats.wins}</b> · Rondas: <b>${stats.rounds}</b></p>
-  <button id="sReset" class="alt" style="width:100%">Borrar estadísticas</button></div>`;
+  <button id="sReset" class="alt" style="width:100%">Borrar estadísticas</button></div>
+  <div class="sec"><h3>Copia de seguridad</h3><p style="font-size:13.5px">Copia tus estadísticas, posiciones guardadas y ajustes para pasarlos a otro teléfono o recuperarlos.</p>
+  <div class="row"><button class="alt" id="bkCopy">Copiar copia</button><button class="alt" id="bkShow">Restaurar…</button></div>
+  <div id="bkBox" style="display:none;margin-top:8px"><textarea id="bkTxt" class="txt" rows="4" style="width:100%" placeholder="Pega aquí tu copia"></textarea><button class="gold" id="bkDo" style="width:100%;margin-top:6px">Restaurar ahora</button></div></div>`;
+  $('bkCopy').onclick=async()=>{const j=backupJSON();try{await navigator.clipboard.writeText(j);flash('Copia guardada en el portapapeles',1800);}catch(e){$('bkBox').style.display='block';$('bkTxt').value=j;$('bkTxt').select();flash('Copia el texto del recuadro',2200);}};
+  $('bkShow').onclick=()=>{$('bkBox').style.display='block';};
+  $('bkDo').onclick=()=>{try{restoreJSON($('bkTxt').value);flash('Copia restaurada',1500);setTimeout(()=>location.reload(),900);}catch(e){flash('Ese texto no es una copia válida',2000);}};
   $('sReset').onclick=e=>{if(e.currentTarget.dataset.c){stats=blankStats();saveStats();renderStats();}else{e.currentTarget.dataset.c='1';e.currentTarget.textContent='Toca otra vez para confirmar';}};
 }
+
+/* ---------- fase 1: repetición, análisis del error, editor, cantar tronera, 2 jugadores, tutorial, copia de seguridad, calidad ---------- */
+const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};
+let lastShot=null,replayRestore=null;
+/* Repetición en cámara lenta: el motor es determinista, así que basta con repetir la simulación */
+function replay(){
+  if(!lastShot||anim||busy){flash(lastShot?'Espera a que termine el tiro':'Aún no hay tiro para repetir',1500);return;}
+  if(mode==='vs'&&st.turn==='cpu'&&vs.opp==='cpu')return;
+  replayRestore={bs:E.clone(st.bs)};const bs=E.clone(lastShot.pre),ev=E.newEv();ev.snd=[];E.strike(bs,lastShot.sh);
+  anim={sh:lastShot.sh,bs,ev,si:0,replay:true,slow:0.25,tr:{},k:0};flash('Repetición a cámara lenta (25 %)',1500);
+}
+/* Análisis del error: busca la tronera que buscabas y calcula la corrección exacta de puntería */
+function objDepart(pre,sh,n){
+  const b=E.clone(pre);E.strike(b,sh);const ev=E.newEv();let geo=null;
+  for(let i=0;i<30000;i++){const any=E.step(b,ev);
+    if(ev.first!=null){if(ev.first!==n)return null;const c=b[0],o=b.find(x=>x.n===n);if(geo==null)geo=Math.atan2(o.y-c.y,o.x-c.x);
+      if(Math.hypot(o.vx,o.vy)>1e-4)return{dep:Math.atan2(o.vy,o.vx),geo};}
+    if(!any)break;}
+  return null;
+}
+function analyzeMiss(last,ev){
+  if(!last)return'';const pre=last.pre,sh=last.sh;
+  if(ev.first==null)return'No tocaste ninguna bola: revisa el ángulo con la guía.';
+  const n=ev.first,o0=pre.find(b=>b.n===n),d=objDepart(pre,sh,n);if(!d||!o0)return'';
+  let k=-1,best=1e9;for(let i=0;i<6;i++){const P=E.PAIM[i],df=Math.abs(wrapA(d.dep-Math.atan2(P[1]-o0.y,P[0]-o0.x)));if(df<best){best=df;k=i;}}
+  let t='';if(ev.pots.includes(0))t+=`La blanca entró en la ${PN[ev.pk[0]]}: usa menos fuerza o cambia el efecto para desviar su camino. `;
+  if(best>0.45)return t+`La bola ${n} no iba hacia ninguna tronera.`;
+  if(ev.pots.includes(n)&&ev.pk[n]===k)return t;
+  const pa=Math.atan2(E.PAIM[k][1]-o0.y,E.PAIM[k][0]-o0.x),err=wrapA(d.dep-pa),thr=wrapA(d.dep-d.geo);
+  if(Math.abs(err)<0.006){const o=last.post&&last.post.find(b=>b.n===n);
+    if(o&&!o.in){const P=E.PK[k];t+=`La dirección de la bola ${n} era buena, pero se quedó a ${Math.round(Math.hypot(o.x-P[0],o.y-P[1])*100)} cm de la ${PN[k]}: le faltó fuerza.`;}
+    else t+=`La dirección de la bola ${n} era buena; otra bola se cruzó en el camino.`;
+    return t;}
+  const f=dl=>{const r=objDepart(pre,Object.assign({},sh,{aim:sh.aim+dl}),n);return r?wrapA(r.dep-pa):null;};
+  let x0=0,f0=err,x1=-err*0.4||0.002,f1=f(x1),good=f1!=null;
+  for(let it=0;it<7&&good&&Math.abs(f1)>1.5e-4;it++){const x2=x1-f1*(x1-x0)/((f1-f0)||1e-9);x0=x1;f0=f1;x1=x2;f1=f(x1);if(f1==null)good=false;}
+  if(good&&Math.abs(x1)<0.25){const cp=sh.cue||[pre[0].x,pre[0].y],ac=Math.atan2(o0.y-cp[1],o0.x-cp[0]),thick=Math.sign(x1)===Math.sign(wrapA(ac-sh.aim));
+    t+=`Para meter la ${n} en la ${PN[k]} tenías que apuntar <b>${Math.abs(x1*180/Math.PI).toFixed(1).replace('.',',')}° más a la ${x1>0?'izquierda':'derecha'}</b> (${thick?'más grueso':'más fino'}).`;}
+  else t+=`La bola ${n} salió ${Math.abs(err*180/Math.PI).toFixed(1).replace('.',',')}° desviada de la ${PN[k]}.`;
+  if(Math.abs(thr)*180/Math.PI>0.3)t+=` El throw la desvió ${(Math.abs(thr)*180/Math.PI).toFixed(1).replace('.',',')}° respecto a la línea de centros: compénsalo apuntando un poco más fino.`;
+  return t;
+}
+/* Cantar la tronera de la 8 */
+function callRule(j,a){if(j.win&&a.call!=null&&a.ev.pk[8]!==a.call){j.win=false;j.lose=true;j.why='la 8 entró en otra tronera';}}
+function needCall(){if(!(mode==='game'||mode==='vs')||st.isBreak||st.over)return false;const L=E.legalSet(st.bs,st.group);return L.length===1&&L[0]===8;}
+function pocketAt(p){let k=-1,bd=0.13;for(let i=0;i<6;i++){const d=Math.hypot(p[0]-PDRAW[i][0],p[1]-PDRAW[i][1]);if(d<bd){bd=d;k=i;}}return k;}
+function drawCall(){if(!needCall()||anim)return;
+  if(st.call!=null){pocketMark(st.call,'#ffc83d');const P=PDRAW[st.call];tag([P[0]+(P[0]<W/2?0.22:P[0]>W/2?-0.22:0),P[1]+(P[1]<H/2?0.12:-0.12)],'Tronera cantada','#ffe9a8');}
+  else tag([W/2,H/2+0.18],'Toca la tronera donde meterás la 8','#ffe9a8');}
+/* Banco de posiciones y editor */
+let bank=store.get('pool8bank',[]),editSel=null,freeStart=null;
+const saveBank=()=>store.set('pool8bank',bank);
+function bsToPlain(bs){return bs.filter(b=>!b.in).map(b=>({n:b.n,x:+b.x.toFixed(4),y:+b.y.toFixed(4)}));}
+function plainToBs(pl){const out=[];const c=pl.find(b=>b.n===0)||{n:0,x:W*0.25,y:H/2};out.push(E.mk(0,c.x,c.y));for(const b of pl)if(b.n!==0)out.push(E.mk(b.n,b.x,b.y));return out;}
+function startEdit(from){stopAuto();mode='edit';drill=null;const bs=from?plainToBs(from):(st&&st.bs?E.clone(st.bs).filter(b=>!b.in):[E.mk(0,W*0.25,H/2)]);
+  for(const b of bs){b.vx=b.vy=b.wx=b.wy=b.wz=0;b.m=false;}st=freshState(bs,false);hist=[];setHint(null);trailsLast=null;openPanel(true);showTab('coach');renderPanel();renderEdit();status();setTimeout(resize,0);}
+function startFree(pl,name){stopAuto();mode='free';drill=null;freeStart={pl,name};st=freshState(plainToBs(pl),false);hist=[];setHint(null);trailsLast=null;openPanel(true);showTab('coach');renderPanel();renderEdit();status();setTimeout(resize,0);}
+function renderEdit(msg){
+  $('secEdit').style.display=(mode==='edit'||mode==='free')?'block':'none';if(mode!=='edit'&&mode!=='free')return;
+  const on=new Set(st.bs.filter(b=>!b.in).map(b=>b.n));
+  if(mode==='edit'){
+    $('edTitle').textContent='Editor de posiciones';
+    $('edBody').innerHTML=`<p style="font-size:13.5px">Toca una bola de la paleta para ponerla en la mesa y arrástrala a su sitio. Para quitarla, arrástrala fuera de la mesa. Así puedes copiar cualquier posición de 8 Ball Pool.</p>
+      <div class="pal">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(n=>`<button class="palb${on.has(n)?' used':''}" data-pb="${n}" aria-label="Bola ${n}">${n===0?'<span class="sl" style="background:#f6f2e6"></span>':slot(n,true)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button class="alt" id="edRack">Rack completo</button><button class="alt" id="edClear">Vaciar</button></div>
+      <div class="row" style="margin-top:8px"><input id="edName" placeholder="Nombre de la posición" maxlength="40" class="txt"><button class="gold" id="edSave">Guardar</button></div>
+      <button class="green" id="edPlay" style="width:100%;margin-top:8px">Practicar esta posición</button>`;
+  }else{
+    $('edTitle').textContent='Práctica: '+(freeStart&&freeStart.name||'posición libre');
+    $('edBody').innerHTML=(msg?`<p><b>${msg}</b></p>`:'')+`<p style="font-size:13.5px">Juega la posición como quieras. Después de cada tiro puedes verlo en cámara lenta y volver a la posición inicial.</p>
+      <div class="row"><button class="alt" id="frBack">Volver a la posición</button><button class="alt" id="frReplay">Ver lento</button></div>
+      <div class="row" style="margin-top:8px"><button class="alt" id="frEdit">Editar posición</button></div>`;
+  }
+  $('edBank').innerHTML=bank.length?bank.map((p,i)=>`<li><span>${escapeHtml(p.name)}</span><button class="alt" data-bp="${i}">Practicar</button><button class="alt" data-be="${i}" aria-label="Editar">✎</button><button class="alt" data-bd="${i}" aria-label="Borrar">×</button></li>`).join(''):'<li style="color:var(--mute)">Aún no tienes posiciones guardadas.</li>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function finishFree(a){st.ver++;status();lastShot.post=E.clone(st.bs);
+  const objs=a.ev.pots.filter(n=>n);let msg=objs.length?`Embocaste ${objs.join(', ')}.`:'No embocaste.';
+  if(a.ev.pots.includes(0)){const c=st.bs[0];c.in=false;c.x=W*0.25;c.y=H/2;while(st.bs.some(b=>b.n&&!b.in&&Math.hypot(b.x-c.x,b.y-c.y)<2.05*R))c.y+=2.1*R;}
+  const an=analyzeMiss(lastShot,a.ev);if(an&&!(objs.length&&!a.ev.pots.includes(0)))msg+=' '+an;renderEdit(msg);}
+/* Tutorial */
+const TUT=[['Apuntar','Desliza el pulgar por la mitad derecha o izquierda de la mesa: el taco gira y el giro se va sumando con cada pasada. Toca una bola y el taco la apunta al instante. Los botones ±1° y ±0,1° afinan.'],
+ ['Fuerza y tiro','Arrastra la barra de fuerza (izquierda en horizontal, abajo en vertical): de donde presiones hasta casi el borde va de 0 a 100 %. Al soltar, tiras. Si vuelves por encima del punto inicial, se cancela.'],
+ ['Efecto','Toca la bola blanca de la esquina para elegir dónde golpea el taco: arriba sigue, abajo retrocede, a los lados cambia el rebote. Mientras está abierta ves el recorrido real. Después de cada tiro vuelve al centro.'],
+ ['Tu entrenador','Asistente (estrella morada): toca una bola y se prepara su tiro perfecto. Perfecto (dorado): el mejor tiro de la mesa. Tras cada fallo te digo cuántos grados corregir, y puedes ver el tiro en cámara lenta.'],
+ ['Modos','Partida de bola 8, contra la PC (5 niveles) o 2 jugadores, ejercicios de puntería, posición, bandas y efectos, y el editor para guardar posiciones de 8 Ball Pool que te cuesten.']];
+let tutI=0;
+function showTut(i){tutI=i;const t=TUT[i];$('tut').style.display='grid';$('tutT').textContent=`${i+1}/${TUT.length} · ${t[0]}`;$('tutP').textContent=t[1];$('tutNext').textContent=i===TUT.length-1?'¡A jugar!':'Siguiente';}
+/* Copia de seguridad */
+function backupJSON(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('pool8'))o[k]=localStorage.getItem(k);}}catch(e){}return JSON.stringify({app:'pool8-pro',v:1,data:o});}
+function restoreJSON(txt){const j=JSON.parse(txt);if(!j||j.app!=='pool8-pro'||typeof j.data!=='object')throw new Error('formato');
+  for(const [k,v] of Object.entries(j.data)){if(!/^pool8[a-z0-9]*$/i.test(k)||typeof v!=='string'||v.length>200000)continue;try{JSON.parse(v);localStorage.setItem(k,v);}catch(e){}}}
+/* Calidad automática */
+let dprCap=store.get('pool8dpr',3),fq={n:0,sum:0};
+function perfSample(dt){if(!anim)return;fq.n++;fq.sum+=dt;if(fq.n>=90){const avg=fq.sum/fq.n;fq={n:0,sum:0};
+  if(avg>0.026&&dprCap>1){dprCap=Math.max(1,Math.min(dprCap,window.devicePixelRatio||1)-0.5);store.set('pool8dpr',dprCap);resize();flash('Ajusté la calidad gráfica para que vaya más fluido',2000);}}}
 
 /* ---------- bucle y entrada ---------- */
 function loop(){
   sndCount=0;
-  if(anim){const n=Math.round(17*spdMul);for(let i=0;i<n;i++){const any=E.step(anim.bs,anim.ev);for(const b of anim.bs)if(b.m&&!b.in)qStep(qGet(b.n),b.wx,b.wy,b.wz,0.001);if(anim.k++%8===0)for(const b of anim.bs)if(b.m&&!b.in)(anim.tr[b.n]||(anim.tr[b.n]=[])).push(b.x,b.y);if(!any){finish();break;}}
+  if(anim){const n=Math.max(1,Math.round(17*spdMul*(anim.slow||1)));for(let i=0;i<n;i++){const any=E.step(anim.bs,anim.ev);for(const b of anim.bs)if(b.m&&!b.in)qStep(qGet(b.n),b.wx,b.wy,b.wz,0.001);if(anim.k++%8===0)for(const b of anim.bs)if(b.m&&!b.in)(anim.tr[b.n]||(anim.tr[b.n]=[])).push(b.x,b.y);if(!any){finish();break;}}
     if(anim){for(const b of anim.bs)if(!b.in)qNorm(qGet(b.n));const s=anim.ev.snd;while(anim.si<s.length){sfx(s[anim.si],s[anim.si+1]);anim.si+=2;}}}
   tickClock();draw();drawPower();requestAnimationFrame(loop);
 }
 let lastT=performance.now(),sbVer=-1;
-function tickClock(){const now=performance.now(),dt=(now-lastT)/1000;lastT=now;const el=$('clock');tickTurn(dt);if(mode==='vs'&&st.ver!==sbVer){sbVer=st.ver;renderSb();}
+function tickClock(){const now=performance.now(),dt=(now-lastT)/1000;lastT=now;perfSample(dt);const el=$('clock');tickTurn(dt);if(mode==='vs'&&st.ver!==sbVer){sbVer=st.ver;renderSb();}
   if(!clockOn||mode!=='game'||st.over||auto){el.style.display='none';return;}
   if(clockVer!==st.ver){clockVer=st.ver;clockT=0;}
   if(anim||busy||menu.classList.contains('open')){el.style.display='none';return;}
   clockT+=dt;const lim=cueClock(),f=Math.max(0,1-clockT/lim);el.style.display='block';el.style.transform=`scaleX(${f})`;el.style.background=f<0.25?'var(--red)':f<0.5?'var(--gold)':'var(--green)';
   if(clockT>=lim){st.inHand=true;st.streak=0;st.ver++;flash('Se acabó el tiempo: bola en mano para el rival (practica más rápido)',3000);status();}}
-const locked=()=>anim||busy||auto||st.over||(mode==='vs'&&st.turn==='cpu');
+const locked=()=>anim||busy||auto||st.over||(mode==='vs'&&st.turn==='cpu'&&vs.opp==='cpu');
 function setAim(p){const c=st.bs[0];if(Math.hypot(p[0]-c.x,p[1]-c.y)>R)ctl.aim=Math.atan2(p[1]-c.y,p[0]-c.x);}
 function clampCue(p){const maxX=st.isBreak?W*0.25:W-R;return[Math.min(maxX,Math.max(R,p[0])),Math.min(H-R,Math.max(R,p[1]))];}
 let tp=null;
 cv.addEventListener('pointerdown',e=>{if(locked())return;cv.setPointerCapture(e.pointerId);const p=toPhys(e),c=st.bs[0];
+  if(mode==='edit'){let best=null,bd=3*R;for(const b of st.bs){if(b.in)continue;const d=Math.hypot(b.x-p[0],b.y-p[1]);if(d<bd){bd=d;best=b;}}editSel=best;drag=best?'edit':null;tp={x:e.clientX,y:e.clientY,p,last:p,moved:0,t:performance.now()};return;}
   tp={x:e.clientX,y:e.clientY,t:performance.now(),p,last:p,moved:0,zone:p[0]>=W/2?1:-1};
   const bx=-Math.cos(ctl.aim),by=-Math.sin(ctl.aim),rx=p[0]-c.x,ry=p[1]-c.y,al=rx*bx+ry*by,lat=Math.abs(rx*by-ry*bx);
   if((st.inHand||st.isBreak)&&Math.hypot(rx,ry)<4*R)drag='cue';
   else if(al>R*2&&al<1.5&&lat<0.035+al*0.02){drag='pull';tp.al0=al;dragP=0;}
   else drag='rot';});
 cv.addEventListener('pointermove',e=>{if(!drag||!tp)return;const p=toPhys(e);tp.moved=Math.max(tp.moved,Math.hypot(e.clientX-tp.x,e.clientY-tp.y));
+  if(drag==='edit'&&editSel){editSel.x=Math.min(W+0.08,Math.max(-0.08,p[0]));editSel.y=Math.min(H+0.08,Math.max(-0.08,p[1]));tp.last=p;return;}
   if(drag==='pull'){const c=st.bs[0],al=(p[0]-c.x)*-Math.cos(ctl.aim)+(p[1]-c.y)*-Math.sin(ctl.aim);dragP=Math.min(1,Math.max(0,(al-tp.al0)/0.4));}
   else if(drag==='rot'){if(tp.moved>6){const dy=p[1]-tp.last[1];ctl.aim+=sens*tp.zone*dy;}}else{const q=clampCue(p);st.bs[0].x=q[0];st.bs[0].y=q[1];}tp.last=p;});
 cv.addEventListener('pointercancel',()=>{if(drag==='pull'){drag=null;tp=null;powRelease();return;}drag=null;tp=null;});
 cv.addEventListener('pointerup',()=>{
   if(drag==='pull'){drag=null;tp=null;powRelease();return;}
+  if(drag==='edit'){const b=editSel;drag=null;tp=null;if(b){if(b.x<-0.02||b.x>W+0.02||b.y<-0.02||b.y>H+0.02){if(b.n===0){b.x=W*0.25;b.y=H/2;}else st.bs.splice(st.bs.indexOf(b),1);}
+    else{b.x=Math.min(W-R,Math.max(R,b.x));b.y=Math.min(H-R,Math.max(R,b.y));for(const o of st.bs)if(o!==b&&!o.in&&Math.hypot(o.x-b.x,o.y-b.y)<2*R){const a=Math.atan2(b.y-o.y,b.x-o.x);b.x=o.x+Math.cos(a)*2.02*R;b.y=o.y+Math.sin(a)*2.02*R;}}
+    st.ver++;renderEdit();}return;}
+  if(drag==='rot'&&tp&&tp.moved<8&&needCall()){const k=pocketAt(tp.p);if(k>=0){st.call=k;flash('Tronera cantada: '+PN[k],1500);drag=null;tp=null;return;}}
   if(drag==='rot'&&tp&&tp.moved<8&&performance.now()-tp.t<450){let best=null,bd=2*R;for(const b of st.bs){if(b.in||b.n===0)continue;const d=Math.hypot(b.x-tp.p[0],b.y-tp.p[1]);if(d<bd){bd=d;best=b;}}
     if(best){const c=st.bs[0];ctl.aim=Math.atan2(best.y-c.y,best.x-c.x);if(assist&&mode!=='lab')assistBall(best.n);}}
   tp=null;
@@ -1248,6 +1375,23 @@ $('spinCenter').onclick=()=>{ctl.s=0;ctl.b=0;drawSpin();};
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ctl.aim+=(+b.dataset.a)*Math.PI/180;});
 $('bShoot').onclick=()=>shoot(manual());
 $('bHint').onclick=hintNow;
+$('bReplay').onclick=replay;
+$('bTut').onclick=()=>{openMenu(false);showTut(0);};
+$('tutNext').onclick=()=>{if(tutI<TUT.length-1)showTut(tutI+1);else{$('tut').style.display='none';store.set('pool8tut',1);}};
+$('tutSkip').onclick=()=>{$('tut').style.display='none';store.set('pool8tut',1);};
+$('vsOpp').addEventListener('click',e=>{const b=e.target.closest('[data-opp]');if(!b||busy)return;vs.opp=b.dataset.opp;store.set('pool8opp',vs.opp);anim=null;newVs();});
+$('secEdit').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||anim||busy)return;
+  if(t.dataset.pb!=null){const n=+t.dataset.pb;if(st.bs.some(b=>b.n===n&&!b.in))return;const x=freeSpot(W/2,H/2,st.bs);if(n===0){st.bs[0].x=x;st.bs[0].y=H/2;}else st.bs.push(E.mk(n,x,H/2));st.ver++;renderEdit();return;}
+  if(t.id==='edRack'){const c=st.bs[0];st.bs=E.rack(Math.random()*1e9|0);st.bs[0].x=c.x;st.bs[0].y=c.y;st.ver++;renderEdit();return;}
+  if(t.id==='edClear'){st.bs=[st.bs[0]];st.ver++;renderEdit();return;}
+  if(t.id==='edSave'){const name=($('edName').value||'').trim().slice(0,40)||('Posición '+(bank.length+1));bank.unshift({name,bs:bsToPlain(st.bs),date:Date.now()});if(bank.length>60)bank.pop();saveBank();renderEdit();flash('Posición guardada',1400);return;}
+  if(t.id==='edPlay'){startFree(bsToPlain(st.bs),($('edName')&&$('edName').value.trim())||'posición del editor');return;}
+  if(t.id==='frBack'){if(freeStart)startFree(freeStart.pl,freeStart.name);return;}
+  if(t.id==='frReplay'){replay();return;}
+  if(t.id==='frEdit'){startEdit(freeStart&&freeStart.pl);return;}
+  if(t.dataset.bp!=null){const p=bank[+t.dataset.bp];if(p)startFree(p.bs,p.name);return;}
+  if(t.dataset.be!=null){const p=bank[+t.dataset.be];if(p)startEdit(p.bs);return;}
+  if(t.dataset.bd!=null){if(t.dataset.c){bank.splice(+t.dataset.bd,1);saveBank();renderEdit();}else{t.dataset.c='1';t.textContent='¿Seguro?';}return;}});
 $('bCue').onclick=()=>{openMenu(true);$('cueSec').scrollIntoView({block:'start'});};
 $('bAssist').classList.toggle('on',assist);
 $('bAssist').onclick=()=>{assist=!assist;store.set('pool8assist',assist);$('bAssist').classList.toggle('on',assist);flash(assist?'Asistente activo: toca una bola y se prepara su tiro perfecto':'Asistente apagado: tocar una bola solo apunta');};
@@ -1267,6 +1411,7 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.datase
   if(q==='stats'){openPanel(true);showTab('stats');return;}
   if(q==='cues'){openMenu(true);$('cueSec').scrollIntoView({block:'start'});return;}
   if(busy){flash('Espera un momento…');return;}anim=null;
+  if(q==='edit'){startEdit();return;}
   if(q==='game')newGame();else if(q==='vs')newVs();else if(q==='lab')startLab();else startDrill(q);});
 $('vsNew').onclick=()=>{if(busy)return;anim=null;newVs();};
 $('vsLv').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;vs.lv=b.dataset.lv;store.set('pool8vslv',vs.lv);renderVs();flash('Nivel: '+LEVELS.find(l=>l.id===vs.lv).name+' (se aplica desde el próximo tiro de la PC)',2200);});
@@ -1278,7 +1423,7 @@ $('thGrid').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if
 $('tabCoach').onclick=()=>showTab('coach');$('tabStats').onclick=()=>showTab('stats');
 const menu=$('menu'),openMenu=o=>{menu.classList.toggle('open',o);segUpd();};
 $('bMenu').onclick=()=>openMenu(true);$('mClose').onclick=()=>openMenu(false);menu.addEventListener('click',e=>{if(e.target===menu)openMenu(false);});
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(busy){flash('Espera un momento…');return;}anim=null;openMenu(false);const m=b.dataset.mode;if(m==='game')newGame();else if(m==='vs')newVs();else startDrill(m);});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(busy){flash('Espera un momento…');return;}anim=null;openMenu(false);const m=b.dataset.mode;if(m==='edit')startEdit();else if(m==='game')newGame();else if(m==='vs')newVs();else startDrill(m);});
 function physUI(){
   $('phSeg').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button class="alt${k===preset?' on':''}" data-ph="${k}" style="flex:1 1 40%">${p.lab}</button>`).join('');
   const p=physNow();$('phInfo').innerHTML=`${p.info}<br>Deslizamiento ${p.mus.toFixed(2).replace('.',',')} · rodadura ${p.mur.toFixed(3).replace('.',',')} · banda ${p.er.toFixed(2).replace('.',',')} · throw ${p.mub?'sí':'no'} · desvío ${p.sq?p.sq.toString().replace('.',',')+'°':'no'}`;
@@ -1306,6 +1451,7 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{felt=+b.dataset.
 document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&e.key===' ')return;if(e.key==='ArrowLeft')ctl.aim+=0.0017;else if(e.key==='ArrowRight')ctl.aim-=0.0017;else if(e.key===' '){e.preventDefault();$('bShoot').click();}else if(e.key==='Escape')openMenu(false);});
 const ro=new ResizeObserver(resize);ro.observe(cv);window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 E.setPhys(physNow());newGame();resize();requestAnimationFrame(loop);
+if(!store.get('pool8tut',0))setTimeout(()=>showTut(0),600);
 }
 </script>
 </body>

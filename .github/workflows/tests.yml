@@ -1,0 +1,25 @@
+name: Pruebas del motor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas de física, reglas y solver
+        run: node tests/engine.test.js
+      - name: index.html está actualizado
+        run: |
+          python3 build.py
+          git diff --exit-code index.html
