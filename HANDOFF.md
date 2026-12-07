@@ -519,3 +519,5 @@ VIS-03: ChatGPT, rama feature/render3d desde main; prototipo WebGL2 sin dependen
 | VIS-05A | Calidad adaptable, medición FPS, offline y regresión física | PENDIENTE |
 
 Subtareas de VIS-02/03/04/05, no duplicar conteo de tareas principales. Prioridad: validar prototipo, bolas, mesa, taco, jugabilidad, interfaz, optimización. Checkpoint VIS-03: rama feature/render3d, SHA c750d3ea3f101d5823e86c40598d2c1878a0c5fd, src/render3d.js integrado en build/index, botón de inspección, SW actualizado. Sintaxis JS aprobada; shaders, navegador, CI y rendimiento no verificados. Vista de inspección, no jugabilidad 3D completa. Motor físico intacto. VIS-03 ASUMIDA-COLAB, pendiente validación; no duplicar trabajo. No publicar sin autorización.
+
+Checkpoint VIS-04A: feature/render3d SHA 31c66905a0481a59c4343dac67a1eea658147557. Atlas 15 números, franjas y marcas blanca, orientación compartida qMat/qGet; corrección de ejes y UV. Sintaxis JS comprobada, falta ejecución WebGL2 real y validación visual; no declarar terminada. SW v3. Próximo: pruebas navegador y taco 3D.
