@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const C=require('../src/cue-lab.js')();
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10);
+const s={material:'maple',length:1,radiusStart:.01,radiusEnd:.01};
+const p=C.segment(s);
+close(p.mass,Math.PI*.01**2*650);close(p.center,.5);
+const hollow=C.segment({...s,bore:.005});close(hollow.mass,p.mass*.75);
+const taper=C.segment({...s,radiusEnd:.02});assert.ok(taper.center>.5);
+const reversed=C.segment({...s,radiusStart:.02,radiusEnd:.01});close(taper.center+reversed.center,1);
+const d=C.reference(),a=C.analyze(d);close(a.length,1.47);close(a.centerFromTip+a.centerFromButt,a.length);
+assert.ok(a.mass>0&&a.estimated);assert.deepEqual(a,C.analyze(d));
+assert.throws(()=>C.segment({...s,bore:.01}));assert.throws(()=>C.segment({...s,length:NaN}));assert.throws(()=>C.segment({...s,material:'constructor'}));assert.throws(()=>C.analyze({version:2,segments:[s]}));
+console.log('Cue Lab: pruebas estructurales correctas');
