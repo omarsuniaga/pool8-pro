@@ -416,7 +416,7 @@ Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones an
 | PWA-08 | 9 | Pruebas PWA Playwright | PENDIENTE |
 | PWA-09 | 9 | Rendimiento y accesibilidad | PENDIENTE |
 | PWA-10 | 9 | Accesos directos | PENDIENTE |
-| CUE-01 | 10 | Arquitectura modular y compatibilidad con taco actual | PENDIENTE |
+| CUE-01 | 10 | Arquitectura modular y compatibilidad con taco actual | ASUMIDA-COLAB |
 | CUE-02 | 10 | Catálogo de materiales y componentes con unidades | PENDIENTE |
 | CUE-03 | 10 | Editor paramétrico y representación gráfica | PENDIENTE |
 | CUE-04 | 10 | Modelo físico de impacto y efectos calibrado | PENDIENTE |
@@ -465,3 +465,6 @@ Prioridad tras P2-01; adelantar infraestructura Playwright P5-05 como dependenci
 ## 10. Laboratorio de tacos
 
 Solicitud de Omar: módulo independiente para diseñar tacos, estructuras físicas y materiales. Crear módulo fuente separado integrado por build.py sin dependencias de producción; preservar taco predeterminado y calibración existente. Separar geometría, materiales, masa/centro de masa, visualización y modelo de impacto. Componentes: suela, virola, flecha, unión, empuñadura, culata, contrapeso y protector. Unidades SI internamente, rangos y procedencia de parámetros; distinguir valores medidos de estimados. Editor paramétrico con perfiles y guardado local versionado; validar importaciones. Banco de pruebas con tiros idénticos y métricas de velocidad, efecto, desviación y repetibilidad; no atribuir ventajas por material sin calibración. Modelo incremental de impacto, masa efectiva, restitución, fricción y límites de deslizamiento; no confundir flexión con desviación ni prometer fidelidad experimental sin mediciones. Mantener motor 2D y determinismo; salto real fuera de alcance inicial. Prioridad después de consolidación PWA, sin interrumpir tarea asumida. No publicar sin aprobación.
+
+### Asignación colaborativa CUE-01
+ChatGPT, por solicitud directa de Omar. Rama independiente `feature/cue-lab` desde main; núcleo estructural puro, sin tocar motor ni UI inicialmente. P2-01 sigue en su rama. No asumir CUE-01 automáticamente mientras exista este trabajo; revisar PR y checkpoint.
