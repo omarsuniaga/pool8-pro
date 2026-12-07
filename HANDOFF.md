@@ -505,3 +505,17 @@ Realismo tridimensional como requisito. Evolucionar Canvas2D actual hacia render
 Evaluar WebGL2 nativo frente a biblioteca local versionada; nueva dependencia de producción requiere aprobación específica. Sin CDN obligatorio. Prototipo desde main actualizado, preservar bola 8/9, controles, determinismo y calibración. Cámaras ortográfica, perspectiva y vista de tiro; rotación de bolas, materiales, sombras y detalle de tacos. No confundir gráficos 3D con física vertical. Objetivo 60 FPS en equipos capaces y 30 FPS en calidad reducida, medir hardware real. No fusionar ni desplegar sin autorización.
 
 VIS-03: ChatGPT, rama feature/render3d desde main; prototipo WebGL2 sin dependencias, vista de inspección sincronizada, pruebas de geometría y fallback.
+
+
+### Desglose de ejecución gráfica 3D
+| ID | Tarea | Estado |
+|---|---|---|
+| VIS-03A | Validar shaders, geometría, cámaras y fallback WebGL2 en navegador | PENDIENTE |
+| VIS-04A | Bolas numeradas, franjas y rotación sincronizada | PENDIENTE |
+| VIS-04B | Mesa, paño, bandas, troneras, madera y sombras | PENDIENTE |
+| VIS-04C | Taco 3D, materiales, elevación y punto de impacto | PENDIENTE |
+| VIS-03B | Jugabilidad 3D: puntería, potencia, efectos, controles táctiles | PENDIENTE |
+| VIS-02A | Marcador, navegación y controles contextuales en ambas orientaciones | PENDIENTE |
+| VIS-05A | Calidad adaptable, medición FPS, offline y regresión física | PENDIENTE |
+
+Subtareas de VIS-02/03/04/05, no duplicar conteo de tareas principales. Prioridad: validar prototipo, bolas, mesa, taco, jugabilidad, interfaz, optimización. Checkpoint VIS-03: rama feature/render3d, SHA c750d3ea3f101d5823e86c40598d2c1878a0c5fd, src/render3d.js integrado en build/index, botón de inspección, SW actualizado. Sintaxis JS aprobada; shaders, navegador, CI y rendimiento no verificados. Vista de inspección, no jugabilidad 3D completa. Motor físico intacto. VIS-03 ASUMIDA-COLAB, pendiente validación; no duplicar trabajo. No publicar sin autorización.
