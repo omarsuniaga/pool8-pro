@@ -491,3 +491,15 @@ P2-01 sigue EN VALIDACIÓN, pendiente de evidencia móvil. Si depende de Claude 
 | VIS-02 | 11 | Jerarquía de controles, marcador y navegación contextual | PENDIENTE |
 
 VIS-01: rama feature/visual-polish, último checkpoint conocido 227fcb759d9a7f0b55eaaf4d39df7aa49fa5c342; comprobar SHA actual, renderizado, controles y rendimiento; sin alterar geometría física. VIS-02: reducir saturación sin perder funciones ni accesibilidad. P5-05: trabajo de Claude en test/playwright-mobile, verificar estado real antes de asumir. CUE-01: revisar PR #2 y limitar alcance; no ampliar estructura. Los estados de la tabla original permanecen hasta reconciliación con evidencia.
+
+
+## 12. Dirección gráfica 3D — decisión de Omar
+
+Realismo tridimensional como requisito. Evolucionar Canvas2D actual hacia renderizador GPU 3D real separado del motor físico determinista; conservar Canvas2D como fallback y vista de entrenamiento.
+| ID | Referencia | Tarea | Estado |
+|---|---|---|---|
+| VIS-03 | 12 | Prototipo GPU 3D, cámaras cenital y perspectiva | PENDIENTE |
+| VIS-04 | 12 | Modelos y materiales de mesa, bolas y tacos reutilizables | PENDIENTE |
+| VIS-05 | 12 | Calidad adaptativa, rendimiento móvil, offline y equivalencia física | PENDIENTE |
+
+Evaluar WebGL2 nativo frente a biblioteca local versionada; nueva dependencia de producción requiere aprobación específica. Sin CDN obligatorio. Prototipo desde main actualizado, preservar bola 8/9, controles, determinismo y calibración. Cámaras ortográfica, perspectiva y vista de tiro; rotación de bolas, materiales, sombras y detalle de tacos. No confundir gráficos 3D con física vertical. Objetivo 60 FPS en equipos capaces y 30 FPS en calidad reducida, medir hardware real. No fusionar ni desplegar sin autorización.
