@@ -468,3 +468,5 @@ Solicitud de Omar: módulo independiente para diseñar tacos, estructuras físic
 
 ### Asignación colaborativa CUE-01
 ChatGPT, por solicitud directa de Omar. Rama independiente `feature/cue-lab` desde main; núcleo estructural puro, sin tocar motor ni UI inicialmente. P2-01 sigue en su rama. No asumir CUE-01 automáticamente mientras exista este trabajo; revisar PR y checkpoint.
+
+Checkpoint CUE-01: núcleo `src/cue-lab.js` y `tests/cue-lab.test.js` en `feature/cue-lab`, commit `573815813ddd7dbd8cb6ad2cff00d607ef3ab8de`, PR #2. Pruebas estructurales ejecutadas con adaptador JS; falta Node/CI, integración build/UI y revisión cruzada. Mantener ASUMIDA-COLAB; motor intacto.
