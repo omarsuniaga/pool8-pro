@@ -35,7 +35,9 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style>
+#cueLabPanel{padding:10px 0;color:inherit}#cueLabPanel canvas{width:100%;height:auto;display:block}#cueLabPanel .cl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}#cueLabPanel label{display:flex;flex-direction:column;font-size:13px}#cueLabPanel input,#cueLabPanel select{min-width:0;width:100%;min-height:38px;background:#172638;color:#fff;border:1px solid #64748b;border-radius:5px}#cueLabPanel button{min-height:38px;margin:3px 0}#cueLabPanel p{font-size:13px}
+</style></head>
 <body>
 <style>
 .app{position:relative;height:100vh;height:100dvh;min-height:360px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -292,6 +294,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="seg" id="phSeg" style="flex-wrap:wrap"></div>
     <p id="phInfo" style="color:var(--mute);font-size:13px;margin:8px 0 0"></p>
     <h3 id="cueSec">Tacos</h3>
+    <button id="cueLabOpen" class="alt" type="button">Abrir Cue Lab</button>
+    <section id="cueLabPanel" hidden aria-label="Laboratorio de tacos"></section>
     <div id="cueList"></div>
     <h3>Control del taco</h3>
     <p style="color:var(--mute);font-size:13px;margin:0 0 6px">Desliza el pulgar en la mitad derecha o izquierda de la mesa: el giro se va sumando con cada pasada. Toca una bola y el taco la apunta.</p>
@@ -1119,6 +1123,10 @@ const ro=new ResizeObserver(resize);ro.observe(cv);window.addEventListener('orie
 E.setPhys(physNow());newGame();resize();requestAnimationFrame(loop);
 if(!store.get('pool8tut',0))setTimeout(()=>showTut(0),600);
 }
+</script>
+<script>
+/*CUELAB*/
+/*CUEEDITOR*/
 </script>
 </body>
 </html>
