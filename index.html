@@ -276,9 +276,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div class="menu" id="menu" role="dialog" aria-label="Menú">
   <div class="mcard">
     <div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:24px">Pool 8 <span style="color:var(--gold)">Pro</span></h2><button id="mClose" class="alt ic" aria-label="Cerrar"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <h3>Modalidad de partida</h3>
+    <div class="seg" id="gameType"><button class="alt" data-game="8">Bola 8</button><button class="alt" data-game="9">Bola 9</button></div>
     <h3>Modo</h3>
     <div class="mlist">
-      <button data-mode="game"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="2.2"/><circle cx="12" cy="14.5" r="2.6"/></svg><span>Partida de bola 8<small>Con tiro perfecto y jugada perfecta desde el saque</small></span></button>
+      <button data-mode="game"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="2.2"/><circle cx="12" cy="14.5" r="2.6"/></svg><span>Partida individual<small>Con tiro perfecto y jugada perfecta desde el saque</small></span></button>
       <button data-mode="aim" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Ejercicio: puntería<small>10 cortes de 0° a 60° a una tronera marcada</small></span></button>
       <button data-mode="pos" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span>Ejercicio: posición<small>Emboca y deja la blanca en la zona verde</small></span></button>
       <button data-mode="edit" class="alt"><span>Editor y banco de posiciones<small>Copia una posición de 8 Ball Pool, guárdala y practícala</small></span></button>
@@ -331,6 +333,25 @@ function rack(seed){
   const bs=[mk(0,W*0.25,H/2)];let idx=0;
   for(let i=0;i<5;i++)for(let j=0;j<=i;j++)bs.push(mk(order[idx++],W*0.75+i*R*Math.sqrt(3)*1.0004,H/2+(j-i/2)*2*R*1.0004));
   return bs;
+}
+// Bola 9: rombo determinista; la 1 en el vértice y la 9 en el centro.
+function rack9(seed){
+  const r=rng(seed),rest=[2,3,4,5,6,7,8];
+  for(let i=rest.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
+  const bs=[mk(0,W*.25,H/2)];let idx=0;
+  for(let i=0;i<5;i++){const count=3-Math.abs(i-2);for(let j=0;j<count;j++){
+    const n=i===0?1:i===2&&j===1?9:rest[idx++];
+    bs.push(mk(n,W*.75+i*R*Math.sqrt(3)*1.0004,H/2+(j-(count-1)/2)*2*R*1.0004));
+  }}return bs;
+}
+// Reponer la 9 embocada en falta; buscar desde el punto de pie sin solapar.
+function spot9(bs){
+  const b=bs.find(o=>o.n===9);if(!b)return false;
+  for(let i=0;i<100;i++)for(const sign of [1,-1]){
+    const x=W*.75+sign*i*R;if(x<R||x>W-R)continue;
+    if(bs.some(o=>o!==b&&!o.in&&Math.hypot(o.x-x,o.y-H/2)<2.02*R))continue;
+    Object.assign(b,mk(9,x,H/2));return true;
+  }return false;
 }
 /* Impacto del taco: impulso J (por unidad de masa) a lo largo del eje del taco inclinado e grados,
    aplicado en el punto r de la superficie. v = J horizontal, w = (5/2R^2) r x J  (I = 2/5 m R^2). */
@@ -412,15 +433,23 @@ function simulate(bs0,sh,tr){
   for(let k=0;k<40000;k++){const any=step(bs,ev);if(T&&k%8===0)for(const b of bs)if(b.m&&!b.in)(T[b.n]||(T[b.n]=[])).push(b.x,b.y);if(!any)break;}
   return{bs,ev,T};
 }
-function legalSet(bs,group){
+function legalSet(bs,group,opts={}){
   const on=bs.filter(b=>!b.in&&b.n!==0);
+  if(opts.game==='9')return on.length?[Math.min(...on.map(b=>b.n))]:[];
   if(!group)return on.filter(b=>b.n!==8).map(b=>b.n);
   const mine=on.filter(b=>group==='solid'?isSolid(b.n):isStripe(b.n)).map(b=>b.n);
   return mine.length?mine:(on.some(b=>b.n===8)?[8]:[]);
 }
-function judge(legal,group,isBreak,res){
+function judge(legal,group,isBreak,res,opts={}){
   const ev=res.ev,pots=ev.pots,first=ev.first,scratch=pots.includes(0),eight=pots.includes(8);
   let foul=scratch,why=scratch?'blanca embocada':'';
+  if(opts.game==='9'){
+    if(!foul&&first==null){foul=true;why='no tocaste ninguna bola';}
+    else if(!foul&&!legal.includes(first)){foul=true;why='primero tocaste la bola '+first;}
+    else if(!foul&&!pots.length&&!ev.railAfter){foul=true;why='ninguna bola tocó banda';}
+    const nine=pots.includes(9),win=nine&&!foul;
+    return{foul,why,win,lose:false,group:null,cont:!foul&&pots.some(n=>n!==0),scratch,eightBreak:false,nineSpot:nine&&foul};
+  }
   if(!isBreak&&!foul){
     if(first==null){foul=true;why='no tocaste ninguna bola';}
     else if(!legal.includes(first)){foul=true;why='primero tocaste la bola '+first;}
@@ -494,14 +523,14 @@ function placements(bs,legal){
   return out.sort((a,b)=>b.ease-a.ease).slice(0,30);
 }
 function evalShot(bs,st,legal,sh,c){
-  const r=simulate(bs,sh,false),j=judge(legal,st.group,false,r);
+  const r=simulate(bs,sh,false),j=judge(legal,st.group,false,r,st);
   if(j.lose||!j.cont)return null;
   if(st.targets&&!r.ev.pots.includes(c.n))return null;
   if(st.pocket!=null&&r.ev.pk[c.n]!==st.pocket)return null;
   if(st.bankOnly&&!(r.ev.br[c.n]>=1))return null;
   const cueEnd=[r.bs[0].x,r.bs[0].y];
   if(j.win)return{score:100,shot:sh,c,j,next:null,be:1,cueEnd,pots:r.ev.pots};
-  const ni=nextInfo(r.bs,legalSet(r.bs,st.drill?null:j.group)),be=ni.best?ni.best.ease:0;
+  const ni=nextInfo(r.bs,legalSet(r.bs,st.drill?null:j.group,st)),be=ni.best?ni.best.ease:0;
   const score=1+2.5*be+0.06*Math.min(ni.count,5)-0.12*sh.p+(r.ev.pots.includes(c.n)?0.15:0)+0.05*(r.ev.pots.length-1);
   return{score,shot:sh,c,j,next:ni.best,be,cueEnd,pots:r.ev.pots};
 }
@@ -509,22 +538,22 @@ const posScore=be=>Math.min(100,Math.round(be/0.7*100));
 function pack(t,extra){
   return Object.assign({success:true,shot:t.shot,meta:{n:t.c.n,k:t.c.k,cut:t.c.cut,bank:t.c.bank,dc:t.c.dc},next:t.next,win:!!(t.j&&t.j.win),group:t.j?t.j.group:null,cueEnd:t.cueEnd,pots:t.pots,rob:t.rob,pos:posScore(t.be)},extra||{});
 }
-function solveBreak(bs,prog){
+function solveBreak(bs,prog,st={}){
   const objs=bs.filter(b=>b.n!==0&&!b.in),apex=objs.reduce((a,b)=>b.x<a.x?b:a);
   const res=[];let done=0;const total=9*5*2;
   for(const dy of [-0.45,-0.34,-0.22,-0.11,0,0.11,0.22,0.34,0.45]){const cue=[W*0.25,H/2+dy],base=Math.atan2(apex.y-cue[1],apex.x-cue[0]);
     for(const dd of [-0.006,-0.003,0,0.003,0.006])for(const b of [-0.3,0]){
-      const sh={aim:base+dd,p:1,s:0,b,cue},r=simulate(bs,sh,false),j=judge([],null,true,r);done++;
+      const sh={aim:base+dd,p:1,s:0,b,cue},r=simulate(bs,sh,false),j=judge(legalSet(bs,null,st),null,true,r,st);done++;
       if(prog&&done%10===0)prog(done,total);
-      if(j.scratch||j.eightBreak)continue;
-      const obj=r.ev.pots.filter(n=>n!==0&&n!==8),ni=nextInfo(r.bs,legalSet(r.bs,null)),be=ni.best?ni.best.ease:0;
-      res.push({score:(obj.length?3:0)+0.2*obj.length+2.5*be,shot:sh,pots:r.ev.pots,cueEnd:[r.bs[0].x,r.bs[0].y],next:ni.best,be,ok:obj.length>0});}}
+      if(j.foul||j.eightBreak)continue;
+      const obj=r.ev.pots.filter(n=>n!==0&&(st.game==='9'||n!==8)),ni=nextInfo(r.bs,legalSet(r.bs,null,st)),be=ni.best?ni.best.ease:0;
+      res.push({score:(j.win?100:0)+(obj.length?3:0)+0.2*obj.length+2.5*be,shot:sh,pots:r.ev.pots,cueEnd:[r.bs[0].x,r.bs[0].y],next:ni.best,be,ok:obj.length>0});}}
   res.sort((a,b)=>b.score-a.score);const t=res[0];if(!t)return null;
   return{success:t.ok,isBreak:true,shot:t.shot,meta:null,next:t.next,cueEnd:t.cueEnd,pots:t.pots,pos:posScore(t.be),group:null};
 }
 function solve(bs,st,prog){
-  if(st.isBreak)return solveBreak(bs,prog);
-  const legal=st.targets||legalSet(bs,st.group);if(!legal.length)return null;
+  if(st.isBreak)return solveBreak(bs,prog,st);
+  const legal=st.targets||legalSet(bs,st.group,st);if(!legal.length)return null;
   let list=st.bankOnly?cands(bs,legal,null,true):st.inHand?placements(bs,legal):cands(bs,legal,null,false);
   if(!st.inHand&&!st.bankOnly&&list.length<3)list=list.concat(cands(bs,legal,null,true));
   if(st.pocket!=null)list=list.filter(c=>c.k===st.pocket);
@@ -545,16 +574,16 @@ function solve(bs,st,prog){
   if(top.length)return pack(top[0]);
   const c=st.inHand?[bs[0].x,bs[0].y]:null,cp=[bs[0].x,bs[0].y];
   for(const n of legal){const o=bs.find(b=>b.n===n);if(!o||!clearPath(bs,cp,[o.x,o.y],[0,n]))continue;
-    for(const p of [0.25,0.4,0.6]){const sh={aim:Math.atan2(o.y-cp[1],o.x-cp[0]),p,s:0,b:0,cue:c},r=simulate(bs,sh,false),j=judge(legal,st.group,false,r);
+    for(const p of [0.25,0.4,0.6]){const sh={aim:Math.atan2(o.y-cp[1],o.x-cp[0]),p,s:0,b:0,cue:c},r=simulate(bs,sh,false),j=judge(legal,st.group,false,r,st);
       if(!j.foul&&!j.lose)return{success:false,safety:true,shot:sh,meta:{n,k:-1,cut:0,bank:null},next:null,cueEnd:[r.bs[0].x,r.bs[0].y],pots:r.ev.pots,pos:0,group:j.group};}}
   return null;
 }
-return{setPhys,PK,mkC,W,H,R,PAIM,spd,clone,mk,rack,strike,step,simulate,newEv,legalSet,judge,cands,nextInfo,solve,clearPath,posScore,isSolid,isStripe};
+return{setPhys,PK,mkC,W,H,R,PAIM,spd,clone,mk,rack,rack9,spot9,strike,step,simulate,newEv,legalSet,judge,cands,nextInfo,solve,clearPath,posScore,isSolid,isStripe};
 }
 
 function WMAIN(){self.onmessage=e=>{const m=e.data;E.setPhys(m.phys);
   if(m.type==='solve'){const plan=E.solve(m.bs,m.st,(d,t)=>self.postMessage({type:'prog',id:m.id,done:d,total:t}));self.postMessage({type:'plan',id:m.id,plan});}
-  else if(m.type==='eval'){const ni=E.nextInfo(m.bs,E.legalSet(m.bs,m.group));self.postMessage({type:'eval',id:m.id,best:ni.best,count:ni.count});}};}
+  else if(m.type==='eval'){const ni=E.nextInfo(m.bs,E.legalSet(m.bs,m.group,m));self.postMessage({type:'eval',id:m.id,best:ni.best,count:ni.count});}};}
 {
 const E=ENGINE(),{W,H,R}=E,RAIL=0.12;
 const FELT=[['#1b6fb3','#155a93'],['#7a2fc0','#62249c'],['#8f8aa3','#757089'],['#147a4b','#0f603b']];
@@ -570,6 +599,7 @@ let st,seed,mode='game',ctl={aim:0,p:0.5,s:0,b:0},anim=null,hint=null,auto=false
 let felt=0,glvl=1,spdMul=1,trailsLast=null,dpr=1,cw=1,ch=1,drag=null,dragP=null,msgT=0,realCache=null,drill=null;
 const V={rot:false,sc:1,ox:0,oy:0};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let gameType=store.get('pool8game','8')==='9'?'9':'8';
 const blankStats=()=>({shots:0,made:0,cuts:[[0,0],[0,0],[0,0],[0,0],[0,0]],posN:0,posSum:0,best:{aim:0,pos:0,bank:0},rounds:0,runs:0,wins:0});
 let stats=Object.assign(blankStats(),store.get('pool8stats',{}));
 felt=store.get('pool8felt',0);glvl=store.get('pool8guide',1);
@@ -599,19 +629,20 @@ try{const src=ENGINE.toString()+'\nconst E=ENGINE();\n('+WMAIN.toString()+')();'
   worker.onerror=()=>{worker=null;};}catch(err){worker=null;}
 function ask(msg,prog){return new Promise(res=>{const id=++rid;msg.id=id;msg.phys=physNow();
   if(worker){pend[id]={res,prog};worker.postMessage(msg);}
-  else setTimeout(()=>{if(msg.type==='solve')res({plan:E.solve(msg.bs,msg.st)});else{const ni=E.nextInfo(msg.bs,E.legalSet(msg.bs,msg.group));res({best:ni.best,count:ni.count});}},30);});}
+  else setTimeout(()=>{if(msg.type==='solve')res({plan:E.solve(msg.bs,msg.st)});else{const ni=E.nextInfo(msg.bs,E.legalSet(msg.bs,msg.group,msg));res({best:ni.best,count:ni.count});}},30);});}
 
 /* ---------- estado ---------- */
-function freshState(bs,isBreak){return{bs,group:null,isBreak,inHand:false,streak:0,shots:0,over:false,ver:(st?st.ver:0)+1};}
-function newGame(s){const wasVs=mode==='vs';mode='game';setTimeout(resize,0);drill=null;seed=s==null?(Math.random()*1e9|0):s;st=freshState(E.rack(seed),true);
+function freshState(bs,isBreak,game='8'){return{bs,game,group:null,isBreak,inHand:false,streak:0,shots:0,over:false,ver:(st?st.ver:0)+1};}
+function newGame(s){const wasVs=mode==='vs';mode='game';setTimeout(resize,0);drill=null;seed=s==null?(Math.random()*1e9|0):s;st=freshState(gameType==='9'?E.rack9(seed):E.rack(seed),true,gameType);
   const c=st.bs[0];ctl.aim=Math.atan2(H/2-c.y,W*0.75-c.x);hist=[];setHint(null);trailsLast=null;logs=[];curLog=-1;stopAuto();renderLog();renderPanel();status();}
-const snap=()=>({bs:E.clone(st.bs),group:st.group,isBreak:st.isBreak,inHand:st.inHand,streak:st.streak,shots:st.shots,over:st.over});
+const snap=()=>({bs:E.clone(st.bs),game:st.game,group:st.group,isBreak:st.isBreak,inHand:st.inHand,streak:st.streak,shots:st.shots,over:st.over});
 function restore(s){st=Object.assign({},s,{bs:E.clone(s.bs),ver:st.ver+1});trailsLast=null;status();}
 function flash(t,ms){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>m.style.opacity=0,ms||2600);}
 function chipHtml(n){const solid=n<=8,c=COL[solid?n:n-8];return`<span class="chip" style="background:${solid?c:`linear-gradient(#fff 28%,${c} 28%,${c} 72%,#fff 72%)`};${n===8?'color:#fff':''}">${n}</span>`;}
 function status(){
   let h=`<span class="pill">${MODES[mode]}</span>`;
-  if(mode==='vs'){const t=st.turn==='me';h+=`<span class="pill${t?' hand':''}">${t?'Tu turno':'Turno PC'}</span>`;
+  if((mode==='game'||mode==='vs')&&st.game==='9'){const next=E.legalSet(st.bs,null,st)[0];h+=`<span class="pill">Bola 9</span>`+(st.over?'':`<span class="pill">Primero: ${next==null?'—':next}</span>`);if(mode==='vs')h+=`<span class="pill">${st.turn==='me'?'Tu turno':vs.opp==='human'?'Jugador 2':'Turno PC'} · ${vs.me}–${vs.cpu}</span>`;else h+=`<span class="pill">Racha ${st.streak}</span>`;}
+  else if(mode==='vs'){const t=st.turn==='me';h+=`<span class="pill${t?' hand':''}">${t?'Tu turno':'Turno PC'}</span>`;
     h+=`<span class="pill">Tú: ${st.gMe?st.gMe==='solid'?'lisas':'rayadas':st.isBreak?'saque':'abierta'}</span>`;if(st.gMe)h+=E.legalSet(st.bs,st.gMe).map(chipHtml).join('');
     h+=`<span class="pill">${vs.me}–${vs.cpu}</span>`;}
   else if(mode==='game'){const g=st.group,mine=E.legalSet(st.bs,g);
@@ -770,7 +801,7 @@ function traceGuide(p,d,maxB,ex){
 function clipLen(pts,len){const out=[pts[0]];let left=len;for(let i=1;i<pts.length;i++){const a=out[out.length-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d>=left){out.push([a[0]+(b[0]-a[0])*left/d,a[1]+(b[1]-a[1])*left/d]);break;}out.push(b);left-=d;}return out;}
 function diamondTags(bounces){for(const b of bounces){const v=b.r<2?b.q[0]/(W/8):b.q[1]/(H/4),p=[b.q[0]-b.n[0]*(R+RAIL*0.55),b.q[1]-b.n[1]*(R+RAIL*0.55)];ring(b.q,0.012,'#fff',1.5,null,'#fff');tag(p,v.toFixed(1).replace('.',','),'#ffe9a8');}}
 function pocketMark(k,col){const p=S(...PDRAW[k]);cx.strokeStyle=col;cx.lineWidth=3;cx.beginPath();cx.arc(p[0],p[1],0.085*V.sc,0,7);cx.stroke();}
-function legalNow(){return (mode==='game'||mode==='vs')?(st.isBreak?null:E.legalSet(st.bs,st.group)):drill&&drill.cur?[drill.cur.n]:null;}
+function legalNow(){return (mode==='game'||mode==='vs')?(st.isBreak?null:E.legalSet(st.bs,st.group,st)):drill&&drill.cur?[drill.cur.n]:null;}
 function drawGuide(){
   const c=st.bs[0],p=[c.x,c.y],pro=glvl>=1;let d=[Math.cos(ctl.aim),Math.sin(ctl.aim)];
   const tr=traceGuide(p,d,pro?3:0,[0]);
@@ -818,6 +849,7 @@ function drawTube(){if(mode!=='vs')return;const TW=W+2*RAIL,TH=H+2*RAIL,w=(V.rot
   const po=st.potOrder||[];po.forEach((n,i)=>{const cy=y1-3-r-i*(2*r+1);if(cy<y0+r)return;const o=ballImg({n});cx.setTransform(1,0,0,1,0,0);cx.drawImage(o.c,Math.round((x+3+r)*dpr-o.D/2),Math.round(cy*dpr-o.D/2));cx.setTransform(dpr,0,0,dpr,0,0);});}
 function slot(n,on,extra){const solid=n<=8,c=COL[solid?n:n-8];return`<span class="sl${on?'':' off'}${extra||''}" style="background:${solid?c:`linear-gradient(#fff 26%,${c} 26%,${c} 74%,#fff 74%)`};${n===8?'color:#fff':''}">${n}</span>`;}
 function sbRow(who){const g=who==='me'?st.gMe:st.gCpu,potted=n=>{const b=st.bs.find(x=>x.n===n);return b&&b.in;};
+  if(st.game==='9'){const next=E.legalSet(st.bs,null,st)[0];return Array.from({length:9},(_,i)=>slot(i+1,potted(i+1),i+1===next&&!st.over?' tgt':'')).join('');}
   const L=g?E.legalSet(st.bs,g):[],eightT=g&&L.length===1&&L[0]===8;
   if(g){const nums=g==='solid'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15];return nums.map(n=>slot(n,potted(n))).join('')+slot(8,potted(8),eightT?' tgt':'');}
   const mine=(who==='me'?st.potMe:st.potCpu)||[];let h=mine.map(n=>slot(n,true)).join('');for(let i=mine.length;i<7;i++)h+='<span class="sl q">?</span>';return h+slot(8,potted(8));}
@@ -827,7 +859,7 @@ function renderSb(){if(mode!=='vs')return;const L=curLevel();
   const h2=vs.opp==='human';$('sbNMe').textContent=(h2?'Jugador 1':'Tú')+(st.gMe?' · '+gName(st.gMe):'')+` · ${vs.me}`;$('sbNCpu').textContent=`${vs.cpu} · `+(h2?'Jugador 2':`PC ${L.name}`)+(st.gCpu?' · '+gName(st.gCpu):'');
 
   $('avMe').classList.toggle('on',st.turn==='me'&&!st.over);$('avCpu').classList.toggle('on',st.turn==='cpu'&&!st.over);
-  $('sbC').innerHTML=st.over?'FIN':st.inHand?'Bola<br>en mano':st.isBreak?'Saque':(st.gMe?'VS':'Mesa<br>abierta');}
+  $('sbC').innerHTML=st.over?'FIN':st.inHand?'Bola<br>en mano':st.isBreak?'Saque':(st.game==='9'?'Bola 9':st.gMe?'VS':'Mesa<br>abierta');}
 let turnT=store.get('pool8tt',30),tLeft=0,tVer=-1;
 function tickTurn(dt){if(mode!=='vs'){return;}const rm=$('rtMe'),rc=$('rtCpu');
   if(st.over||!turnT){rm.style.strokeDashoffset=rc.style.strokeDashoffset=119.4;return;}
@@ -883,7 +915,7 @@ function shoot(sh,plan){
   lastShot={pre:E.clone(st.bs),sh:Object.assign({},sh),post:null};const call=st.call;st.call=null;
   const bs=E.clone(st.bs),ev=E.newEv();ev.snd=[];sfx(4,E.spd(sh.p));if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}E.strike(bs,sh);
   ctl.s=0;ctl.b=0;ctl.e=0;$('elev').value=0;$('elevV').textContent='0°';drawSpin();
-  anim={call,sh,bs,ev,si:0,legal:E.legalSet(st.bs,st.group),wasBreak:st.isBreak,ver:st.ver,plan,tr:{},k:0,auto:!!plan&&auto,cut};
+  anim={call,sh,bs,ev,si:0,legal:E.legalSet(st.bs,st.group,st),wasBreak:st.isBreak,ver:st.ver,plan,tr:{},k:0,auto:!!plan&&auto,cut};
   realCache=null;status();
 }
 const manual=()=>({aim:ctl.aim,p:ctl.p,s:ctl.s,b:ctl.b,e:ctl.e||0,cue:null});
@@ -896,12 +928,12 @@ function finish(){
   if(mode==='free')return finishFree(a);
   if(mode==='vs')return finishVs(a);
   if(mode!=='game')return finishDrill(a);
-  const j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});callRule(j,a);
+  const j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev},st);callRule(j,a);if(j.nineSpot)E.spot9(st.bs);
   st.isBreak=false;st.shots++;st.group=j.group;st.ver++;
   if(j.eightBreak){const e=st.bs.find(b=>b.n===8);e.in=false;e.y=H/2;e.x=freeSpot(W*0.75,H/2,st.bs);}
   if(j.scratch){const c=st.bs[0];c.in=false;c.y=H/2;c.x=W*0.25;while(st.bs.some(b=>b.n&&!b.in&&Math.hypot(b.x-c.x,b.y-c.y)<2.05*R))c.y+=2.1*R;}
   st.inHand=j.foul;const objs=a.ev.pots.filter(n=>n);
-  if(j.win){st.over=true;st.streak++;flash(`¡Ganaste! Mesa limpia en ${st.shots} tiros`,4000);if(!a.auto){stats.wins++;saveStats();}}
+  if(j.win){st.over=true;st.streak++;flash(`¡Ganaste! Bola ${st.game==='9'?'9':'8'} embocada en ${st.shots} tiros`,4000);if(!a.auto){stats.wins++;saveStats();}}
   else if(j.lose){st.over=true;st.streak=0;flash('Metiste la 8 antes de tiempo: partida perdida',4000);}
   else if(j.cont){st.streak++;flash('Embocada: '+objs.join(', '));}
   else if(j.foul){st.streak=0;flash('Falta: '+j.why+'. Bola en mano');}
@@ -913,9 +945,9 @@ function finish(){
 }
 async function grade(j,a){
   const h=hint&&hint.ver===a.ver?hint:null;let t='',sc=0;
-  if(j.win){t='¡Metiste la 8 y ganaste la partida!';sc=100;}
+  if(j.win){t=`¡Metiste la ${st.game==='9'?9:8} y ganaste la partida!`;sc=100;}
   else if(!j.cont){t=(j.foul?'Falta: '+j.why+'.':'No embocaste una bola de tu grupo.');const an=analyzeMiss(lastShot,a.ev);if(an)t+=' '+an;if(h)t+=' El tiro ideal era: '+explain(h.plan);}
-  else{const r=await ask({type:'eval',bs:st.bs,group:st.group});sc=E.posScore(r.best?r.best.ease:0);stats.posN++;stats.posSum+=sc;saveStats();
+  else{const r=await ask({type:'eval',bs:st.bs,group:st.group,game:st.game});sc=E.posScore(r.best?r.best.ease:0);stats.posN++;stats.posSum+=sc;saveStats();
     t=`Embocaste. Posición para el siguiente tiro: <b>${sc}/100</b>`+(r.best?` (bola ${r.best.n} a la ${PN[r.best.k]}, corte ${deg(r.best.cut)}°).`:'. No te quedó tiro directo.');
     if(h){const d=Math.hypot(st.bs[0].x-h.plan.cueEnd[0],st.bs[0].y-h.plan.cueEnd[1])*100;t+=` Tu blanca quedó a <b>${Math.round(d)} cm</b> del punto ideal (ideal ${h.plan.pos}/100).`+(d<10?' ¡Excelente control!':d<30?' Muy cerca.':' Revisa la fuerza y el efecto sugeridos.');}}
   $('gradeTxt').innerHTML=t;$('gradeBar').style.width=sc+'%';
@@ -942,18 +974,18 @@ function setHint(pl){
   $('hintKv').innerHTML=kv.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');$('bApply').disabled=false;drawSpin();
 }
 function spinShort(sh){const v=[];if(sh.b>0.15)v.push('arriba');if(sh.b<-0.15)v.push('abajo');if(sh.s>0.15)v.push('der.');if(sh.s<-0.15)v.push('izq.');return v.join(' ')||'centro';}
-function solveSt(){const s={group:st.group,isBreak:st.isBreak,inHand:st.inHand};if(drill&&drill.cur){Object.assign(s,{targets:[drill.cur.n],pocket:drill.cur.k,bankOnly:drill.type==='bank',drill:true});}return s;}
+function solveSt(){const s={group:st.group,isBreak:st.isBreak,inHand:st.inHand,game:st.game};if(drill&&drill.cur){Object.assign(s,{targets:[drill.cur.n],pocket:drill.cur.k,bankOnly:drill.type==='bank',drill:true});}return s;}
 async function solveNow(text,stx,silent){
   busy=true;status();const b=$('busy');if(silent){const r=await ask({type:'solve',bs:st.bs,st:stx||solveSt()});busy=false;status();return r.plan;}b.style.display='grid';b.textContent=text||'Calculando tiro perfecto…';
   const r=await ask({type:'solve',bs:st.bs,st:stx||solveSt()},(d,t)=>{b.textContent=`${text||'Calculando tiro perfecto…'} ${Math.min(99,Math.round(d/t*100))} %`;});
   b.style.display='none';busy=false;status();return r.plan;
 }
-function applyPlan(pl){const sh=pl.shot;if(pl.meta&&pl.meta.n===8&&pl.meta.k>=0)st.call=pl.meta.k;ctl.aim=sh.aim;ctl.p=sh.p;ctl.s=sh.s;ctl.b=sh.b;ctl.e=0;$('elev').value=0;$('elevV').textContent='0°';if(sh.cue&&(st.inHand||st.isBreak)){st.bs[0].x=sh.cue[0];st.bs[0].y=sh.cue[1];}drawSpin();}
+function applyPlan(pl){const sh=pl.shot;if(st.game!=='9'&&pl.meta&&pl.meta.n===8&&pl.meta.k>=0)st.call=pl.meta.k;ctl.aim=sh.aim;ctl.p=sh.p;ctl.s=sh.s;ctl.b=sh.b;ctl.e=0;$('elev').value=0;$('elevV').textContent='0°';if(sh.cue&&(st.inHand||st.isBreak)){st.bs[0].x=sh.cue[0];st.bs[0].y=sh.cue[1];}drawSpin();}
 let assist=store.get('pool8assist',true);
 async function assistBall(n){
   if(anim||busy||st.over)return;
   let stx=solveSt();
-  if(!st.isBreak){const L=(mode==='game'||mode==='vs')?E.legalSet(st.bs,st.group):drill&&drill.cur?[drill.cur.n]:[n];
+  if(!st.isBreak){const L=(mode==='game'||mode==='vs')?E.legalSet(st.bs,st.group,st):drill&&drill.cur?[drill.cur.n]:[n];
     if(!L.includes(n)){flash(`La bola ${n} no es tuya: apunta, pero no hay tiro perfecto`);return;}stx=Object.assign(stx,{targets:[n]});if(drill&&drill.cur)stx.pocket=drill.cur.k;}
   const pl=await solveNow(st.isBreak?'Calculando saque perfecto…':`Tiro perfecto para la bola ${n}…`,stx);
   if(!pl||!pl.success){flash(`No encontré un tiro limpio para la bola ${n}: prueba otra`);return;}
@@ -1057,7 +1089,7 @@ function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();r
 function curLevel(){if(vs.lv!=='auto')return LEVELS.find(l=>l.id===vs.lv);
   const L=LEVELS.slice(0,5),e=vs.elo;if(e<=L[0].elo)return L[0];if(e>=L[4].elo)return L[4];
   for(let i=0;i<4;i++)if(e<=L[i+1].elo){const t=(e-L[i].elo)/(L[i+1].elo-L[i].elo),a=L[i],b=L[i+1];return{id:'auto',name:'Adaptativo',elo:e,aim:a.aim+(b.aim-a.aim)*t,pow:a.pow+(b.pow-a.pow)*t,wild:a.wild+(b.wild-a.wild)*t,think:t<0.5?a.think:b.think};}}
-function newVs(){stopAuto();mode='vs';drill=null;seed=Math.random()*1e9|0;st=freshState(E.rack(seed),true);st.potOrder=[];st.potMe=[];st.potCpu=[];
+function newVs(){stopAuto();mode='vs';drill=null;seed=Math.random()*1e9|0;st=freshState(gameType==='9'?E.rack9(seed):E.rack(seed),true,gameType);st.potOrder=[];st.potMe=[];st.potCpu=[];
   st.turn=vs.firstBreak;st.gMe=null;st.gCpu=null;hist=[];setHint(null);trailsLast=null;logs=[];renderLog();
   const c=st.bs[0];ctl.aim=Math.atan2(H/2-c.y,W*0.75-c.x);ctl.s=0;ctl.b=0;vs.why='';openPanel(false);renderPanel();renderVs();renderSb();status();resize();
   flash(vs.opp==='cpu'?(st.turn==='me'?'Sacas tú':'Saca la PC'):'Saca el '+(st.turn==='me'?'Jugador 1':'Jugador 2'),1800);if(st.turn==='cpu')setTimeout(cpuTurn,900);}
@@ -1066,10 +1098,10 @@ function renderVs(){if(mode!=='vs')return;const L=curLevel();
   $('vsInfo').innerHTML=`Nivel: <b>${vs.lv==='auto'?'Adaptativo ('+L.name+' ≈ '+Math.round(vs.elo)+')':L.name}</b>. ${vs.lv==='auto'?LEVELS[5].d:L.d}<br>Tu Elo: <b>${Math.round(vs.elo)}</b>`;
   $('vsLv').innerHTML=LEVELS.map(l=>`<button class="alt${l.id===vs.lv?' on':''}" data-lv="${l.id}" style="flex:1 1 30%;min-height:36px">${l.name}</button>`).join('');
   $('vsWhy').innerHTML=vs.why;}
-function easyPlan(){const L=E.legalSet(st.bs,st.group),cs=E.cands(st.bs,L,null,false).sort((a,b)=>b.ease-a.ease);
+function easyPlan(){const L=E.legalSet(st.bs,st.group,st),cs=E.cands(st.bs,L,null,false).sort((a,b)=>b.ease-a.ease);
   if(!cs.length)return null;const c=cs[Math.random()<0.7?0:Math.min(cs.length-1,1)];
   return{success:true,shot:{aim:c.aim,p:Math.min(0.75,0.14+0.2*(c.dc+c.dp)),s:0,b:0,cue:null},meta:{n:c.n,k:c.k,cut:c.cut,bank:null},next:null,cueEnd:null,pos:0};}
-function fallbackPlan(){const L=E.legalSet(st.bs,st.group),c=st.bs[0];let best=null,bd=1e9;
+function fallbackPlan(){const L=E.legalSet(st.bs,st.group,st),c=st.bs[0];let best=null,bd=1e9;
   for(const n of L){const o=st.bs.find(b=>b.n===n);if(!o||o.in)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o;}}
   if(!best)return null;return{success:false,safety:true,shot:{aim:Math.atan2(best.y-c.y,best.x-c.x),p:0.35,s:0,b:0,cue:null},meta:{n:best.n,k:-1,cut:0,bank:null},cueEnd:null,pos:0};}
 async function cpuTurn(){
@@ -1092,14 +1124,14 @@ async function cpuTurn(){
   ctl.aim=sh.aim;ctl.p=sh.p;ctl.s=sh.s;ctl.b=sh.b;ctl.e=0;drawSpin();
   setTimeout(()=>{if(mode==='vs'&&st.turn==='cpu'&&!st.over)shoot(sh,null);},1000/Math.max(1,spdMul*0.7));}
 function finishVs(a){
-  const shooter=st.turn,j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});callRule(j,a);
+  const shooter=st.turn,j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev},st);callRule(j,a);if(j.nineSpot)E.spot9(st.bs);
   st.isBreak=false;st.shots++;
   if(j.group&&!st.group){if(shooter==='me'){st.gMe=j.group;st.gCpu=j.group==='solid'?'stripe':'solid';}else{st.gCpu=j.group;st.gMe=j.group==='solid'?'stripe':'solid';}}
   if(j.eightBreak){const e=st.bs.find(b=>b.n===8);e.in=false;e.y=H/2;e.x=freeSpot(W*0.75,H/2,st.bs);}
   if(j.scratch){const c=st.bs[0];c.in=false;c.y=H/2;c.x=W*0.25;while(st.bs.some(b=>b.n&&!b.in&&Math.hypot(b.x-c.x,b.y-c.y)<2.05*R))c.y+=2.1*R;}
   const who=shooter==='me'?'Tú':'La PC',objs=a.ev.pots.filter(n=>n);let msg='';
-  st.potOrder=(st.potOrder||[]).concat(objs.filter(n=>!(j.eightBreak&&n===8)));
-  if(!st.gMe){const own=shooter==='me'?(st.potMe=st.potMe||[]):(st.potCpu=st.potCpu||[]);for(const n of objs)if(n!==8)own.push(n);}
+  st.potOrder=(st.potOrder||[]).concat(objs.filter(n=>!(j.eightBreak&&n===8)&&!(j.nineSpot&&n===9)));
+  if(st.game!=='9'&&!st.gMe){const own=shooter==='me'?(st.potMe=st.potMe||[]):(st.potCpu=st.potCpu||[]);for(const n of objs)if(n!==8)own.push(n);}
   if(shooter==='me'&&!a.wasBreak&&vs.opp==='cpu')recShot(a.cut,j.cont);
   if(j.win||j.lose){st.over=true;const iWin=(shooter==='me')===j.win;if(iWin)vs.me++;else vs.cpu++;
     if(vs.opp==='cpu'){const L=curLevel(),Ea=1/(1+Math.pow(10,((L.elo||1000)-vs.elo)/400));vs.elo=Math.max(400,vs.elo+32*((iWin?1:0)-Ea));store.set('pool8elo',vs.elo);}
@@ -1257,8 +1289,8 @@ function analyzeMiss(last,ev){
   return t;
 }
 /* Cantar la tronera de la 8 */
-function callRule(j,a){if(j.win&&a.call!=null&&a.ev.pk[8]!==a.call){j.win=false;j.lose=true;j.why='la 8 entró en otra tronera';}}
-function needCall(){if(!(mode==='game'||mode==='vs')||st.isBreak||st.over)return false;const L=E.legalSet(st.bs,st.group);return L.length===1&&L[0]===8;}
+function callRule(j,a){if(st.game!=='9'&&j.win&&a.call!=null&&a.ev.pk[8]!==a.call){j.win=false;j.lose=true;j.why='la 8 entró en otra tronera';}}
+function needCall(){if(st.game==='9'||!(mode==='game'||mode==='vs')||st.isBreak||st.over)return false;const L=E.legalSet(st.bs,st.group);return L.length===1&&L[0]===8;}
 function pocketAt(p){let k=-1,bd=0.13;for(let i=0;i<6;i++){const d=Math.hypot(p[0]-PDRAW[i][0],p[1]-PDRAW[i][1]);if(d<bd){bd=d;k=i;}}return k;}
 function drawCall(){if(!needCall()||anim)return;
   if(st.call!=null){pocketMark(st.call,'#ffc83d');const P=PDRAW[st.call];tag([P[0]+(P[0]<W/2?0.22:P[0]>W/2?-0.22:0),P[1]+(P[1]<H/2?0.12:-0.12)],'Tronera cantada','#ffe9a8');}
@@ -1441,11 +1473,12 @@ $('phSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if
 $('cueList').addEventListener('click',e=>{const b=e.target.closest('[data-cue]');if(!b||anim||busy)return;cueId=b.dataset.cue;applyPhys();flash('Taco: '+cue().name);});
 document.querySelectorAll('[data-sens]').forEach(b=>b.onclick=()=>{sens=+b.dataset.sens;store.set('pool8sens',sens);physUI();});
 $('tClock').onclick=()=>{clockOn=!clockOn;store.set('pool8clock',clockOn);clockVer=-1;physUI();};
-function segUpd(){physUI();document.querySelectorAll('[data-tt]').forEach(b=>b.classList.toggle('on',+b.dataset.tt===turnT));document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',+b.dataset.g===glvl));}
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{gameType=b.dataset.game;store.set('pool8game',gameType);segUpd();flash('Bola '+gameType+' · se aplica al iniciar una partida');});
+function segUpd(){physUI();document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('on',b.dataset.game===gameType));document.querySelectorAll('[data-tt]').forEach(b=>b.classList.toggle('on',+b.dataset.tt===turnT));document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',+b.dataset.g===glvl));}
 document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{turnT=+b.dataset.tt;store.set('pool8tt',turnT);tVer=-1;segUpd();});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{glvl=+b.dataset.g;store.set('pool8guide',glvl);segUpd();});
 $('bNew').onclick=()=>{if(busy)return;anim=null;openMenu(false);newGame();};
-$('bSame').onclick=()=>{if(anim||busy)return;openMenu(false);if(mode==='game')newGame(seed);else if(drill&&drill.cur){restore(drill.cur.start);drill.cur.planVer=st.ver;}};
+$('bSame').onclick=()=>{if(anim||busy)return;openMenu(false);if(mode==='game'){gameType=st.game||'8';newGame(seed);}else if(drill&&drill.cur){restore(drill.cur.start);drill.cur.planVer=st.ver;}};
 $('tSpd').onclick=e=>{spdMul=spdMul===1?2:spdMul===2?4:1;e.currentTarget.textContent='Velocidad '+spdMul+'×';};
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{felt=+b.dataset.f;store.set('pool8felt',felt);});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&e.key===' ')return;if(e.key==='ArrowLeft')ctl.aim+=0.0017;else if(e.key==='ArrowRight')ctl.aim-=0.0017;else if(e.key===' '){e.preventDefault();$('bShoot').click();}else if(e.key==='Escape')openMenu(false);});
