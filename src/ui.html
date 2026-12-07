@@ -606,7 +606,11 @@ function pName(t){return t==='me'?(vs.opp==='cpu'?'ti':'Jugador 1'):(vs.opp==='c
 function drawDrill(){const c=drill&&drill.cur;if(!c)return;const o=st.bs.find(b=>b.n===c.n);
   pocketMark(c.k,'#3ea6ff');if(o&&!o.in)ring([o.x,o.y],R*1.5,'#3ea6ff',2,[4,3]);
   if(c.zone)ring(c.zone,0.12,'rgba(51,209,122,.95)',2,[6,4],'rgba(51,209,122,.18)');}
+let preview3D=null,previewCanvas=null,previewTop=false;
+const previewButton=document.createElement('button');previewButton.className='qb';previewButton.textContent='Vista 3D';previewButton.setAttribute('aria-label','Abrir vista 3D experimental');$('bFull').after(previewButton);
+previewButton.onclick=()=>{if(previewCanvas){previewCanvas.parentElement.remove();previewCanvas=null;preview3D=null;return;}const panel=document.createElement('div');panel.style.cssText='position:fixed;inset:5%;z-index:9999;background:#101827;display:flex;flex-direction:column;padding:8px;border:1px solid #b89a62;border-radius:12px';const bar=document.createElement('div');const close=document.createElement('button'),camera=document.createElement('button');close.textContent='Volver al juego';camera.textContent='Cambiar cámara';bar.append(close,camera);panel.append(bar);const c=document.createElement('canvas');c.style.cssText='width:100%;flex:1;min-height:0';panel.append(c);document.body.append(panel);close.onclick=()=>{panel.remove();previewCanvas=null;preview3D=null;};camera.onclick=()=>{previewTop=!previewTop;};try{preview3D=RENDER3D(c);previewCanvas=c;}catch(e){close.onclick();alert('Vista 3D no disponible: '+e.message);}};
 function draw(){
+  if(preview3D){try{preview3D.draw(anim?anim.bs:st.bs,W,H,R,previewTop);}catch(e){previewCanvas.parentElement.remove();previewCanvas=null;preview3D=null;}}
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,cw,ch);drawTable();
   if(trailsLast&&!anim)for(const n in trailsLast)ballPath(trailsLast[n],+n,1.4,0.4);
   if(anim)for(const n in anim.tr)ballPath(anim.tr[n],+n,1.6,0.55);
@@ -982,6 +986,7 @@ function renderStats(){
 }
 
 /*PHASE1*/
+/*RENDER3D*/
 /* ---------- bucle y entrada ---------- */
 function loop(){
   sndCount=0;
