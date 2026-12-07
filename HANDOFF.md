@@ -475,3 +475,19 @@ Checkpoint CUE-01 avanzado: `b473540faebc5e374127cd5aa2474ac21e689a59` en PR #2.
 
 ### P2-01 — checkpoint 2026-12-07
 CI del SHA `9638c1e2d936e9370dbfd56065593afbce508a3e` correcta (run 47786993672). Regresión integral bola 9 desde saque: 30/30 pruebas con adaptador JS, commit `dcc487caa46cb9ae816fd625f89157d3b9a83d0c`. Pendiente CI nueva y validación móvil. Rama `test/playwright-mobile` de Claude activa; no duplicar su infraestructura. CUE-01 colaborativa queda fuera de esta ejecución; no ampliar ingeniería estructural. No fusionar ni publicar.
+
+
+## 11. Prioridades y coordinación revisadas — aprobación de Omar, 2026-12-07
+
+Objetivo: mejorar el juego de billar, su física, jugabilidad, estrategia y entrenamiento; evitar sobreingeniería. Esta sección prevalece sobre el orden anterior, sin eliminar especificaciones ni declarar tareas terminadas sin evidencia.
+
+Orden: (1) cerrar bola 9 y QA móvil; (2) física, controles, combinaciones, kicks, defensas y planificación; (3) entrenamiento, acabado visual y experiencia móvil/PWA; (4) herramientas complementarias, personalización y salto experimental. Priorizar seguridad offline y estabilidad cuando sean dependencias. Cue Lab: conservar código existente, limitar alcance a perfiles de tacos, impacto compartido y comparación de tiros; 3D ligero opcional, no profundizar ingeniería estructural.
+
+P2-01 sigue EN VALIDACIÓN, pendiente de evidencia móvil. Si depende de Claude o CI externa, registrar dependencia y siguiente comprobación; tras verificar que no hay escritura concurrente, permitir una única tarea autónoma independiente por ejecución, sin cerrar artificialmente P2-01. No tocar motor simultáneamente con cambios de Claude ni abrir más de dos PR por agente. Al alcanzar límite, trabajar en revisión, pruebas o ramas existentes seguras. Consultar ramas, PR, CI e Issues si existen; HANDOFF sigue siendo registro hasta migración acordada. Distinguir ASUMIDA-AUTO y ASUMIDA-COLAB; registrar responsable, rama, SHA, criterios y checkpoint antes de escribir. No liberar asignaciones ajenas automáticamente. No fusionar main ni publicar sin autorización específica.
+
+| ID | Referencia | Tarea | Estado |
+|---|---|---|---|
+| VIS-01 | 11 | Acabado gráfico profesional, validación móvil | ASUMIDA-COLAB |
+| VIS-02 | 11 | Jerarquía de controles, marcador y navegación contextual | PENDIENTE |
+
+VIS-01: rama feature/visual-polish, último checkpoint conocido 227fcb759d9a7f0b55eaaf4d39df7aa49fa5c342; comprobar SHA actual, renderizado, controles y rendimiento; sin alterar geometría física. VIS-02: reducir saturación sin perder funciones ni accesibilidad. P5-05: trabajo de Claude en test/playwright-mobile, verificar estado real antes de asumir. CUE-01: revisar PR #2 y limitar alcance; no ampliar estructura. Los estados de la tabla original permanecen hasta reconciliación con evidencia.
