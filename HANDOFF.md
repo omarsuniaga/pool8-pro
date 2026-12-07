@@ -397,3 +397,47 @@ Antes de dar algo por terminado:
 5. Todo el texto nuevo está en español y es claro para un jugador, sin jerga de programación.
 6. Has subido `V` en `sw.js`, hecho push a `main` y comprobado que Netlify publicó.
 7. Has informado a Omar en español, con un resumen corto de qué cambió y cómo probarlo en el teléfono.
+
+
+## 8. Cola persistente de desarrollo autónomo
+
+Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones anteriores. Consultar la rama activa y los PR antes de escribir. No publicar ni fusionar a main sin aprobación de Omar; el criterio 7.6 queda reservado para la publicación autorizada.
+
+| ID | Referencia | Tarea | Estado |
+|---|---|---|---|
+| P2-01 | 6.1 | Validar bola 9 en móvil y solver | ASUMIDA |
+| P5-01 | 6.7 | Compartir posiciones por enlace | PENDIENTE |
+| P4-01 | 6.5 | Detectar debilidades | PENDIENTE |
+| P4-02 | 6.5 | Rachas | PENDIENTE |
+| P4-03 | 6.7 | Corrección visual | PENDIENTE |
+| P4-04 | 6.5 | Rutina diaria | PENDIENTE |
+| P3-01 | 6.4 | Personalidades PC | PENDIENTE |
+| P5-02 | 6.6 | Teoría de salto | PENDIENTE |
+| P3-02 | 6.4 | Combinaciones | PENDIENTE |
+| P3-03 | 6.4 | Kicks | PENDIENTE |
+| P3-04 | 6.4 | Defensas | PENDIENTE |
+| P4-05 | 6.5 | Ejercicios adaptativos | PENDIENTE |
+| P5-03 | 6.7 | Editor | PENDIENTE |
+| P5-04 | 6.7 | Exportar repeticiones | PENDIENTE |
+| P5-05 | 6.7 | Playwright | PENDIENTE |
+| P2-02 | 6.2 | Mandíbulas | PENDIENTE |
+| P2-03 | 6.3 | Transferencia de efecto | PENDIENTE |
+| P3-05 | 6.4 | Planificación múltiple | PENDIENTE |
+| P3-06 | 6.4 | Autoaprendizaje | PENDIENTE |
+| P5-06 | 6.7 | Rendimiento, modularidad y accesibilidad | PENDIENTE |
+| P5-07 | 6.6 | Evaluar salto real | PENDIENTE |
+
+### Protocolo de recuperación
+
+- Una sola tarea ASUMIDA o EN VALIDACIÓN. Confirmar su estado en un commit antes de implementar.
+- Reconciliar HANDOFF con Git, PR y CI al inicio; no asumir que una interrupción fue causada por tokens.
+- Guardar incrementos pequeños con ID de tarea y checkpoint; comprobar SHA antes de escribir. Si hay otra sesión activa, no competir por la rama.
+- TERMINADA exige pruebas y criterios verificables; si faltan pruebas, EN VALIDACIÓN. BLOQUEADA exige causa y acción necesaria; solo avanzar otra independiente si es seguro.
+- Si quedan recursos tras cerrar una tarea, asumir la siguiente. Si se interrumpe, retomar la misma en la próxima sesión.
+
+### Checkpoint inicial
+
+- Tarea: P2-01. Rama: `feature/phase2-nine-ball`. PR: #1.
+- Implementación previa: rack y reglas de bola 9, selector, marcador y solver básico. CI del commit `09732eef07895e4b8f184fe9d78fb5197212a0fd` aprobada; 29 pruebas del motor reportadas.
+- Pendiente: comprobar estado actual, pruebas de solver bola 9 de extremo a extremo, interfaz horizontal y vertical, y corregir regresiones. No afirmar validación móvil sin evidencia.
+- Próximo paso: revisar PR y ejecutar o habilitar pruebas reproducibles de interfaz; si el entorno no lo permite, documentar bloqueo y mantener la validación pendiente.
