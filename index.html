@@ -866,7 +866,8 @@ function shoot(sh,plan){
   const cut=sh===null?null:cutNow();
   if(mode==='game'){hist.push(snap());if(hist.length>60)hist.shift();}
   const bs=E.clone(st.bs),ev=E.newEv();ev.snd=[];sfx(4,E.spd(sh.p));if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}E.strike(bs,sh);
-  anim={bs,ev,si:0,legal:E.legalSet(st.bs,st.group),wasBreak:st.isBreak,ver:st.ver,plan,tr:{},k:0,auto:!!plan&&auto,cut};
+  ctl.s=0;ctl.b=0;ctl.e=0;$('elev').value=0;$('elevV').textContent='0°';drawSpin();
+  anim={sh,bs,ev,si:0,legal:E.legalSet(st.bs,st.group),wasBreak:st.isBreak,ver:st.ver,plan,tr:{},k:0,auto:!!plan&&auto,cut};
   realCache=null;status();
 }
 const manual=()=>({aim:ctl.aim,p:ctl.p,s:ctl.s,b:ctl.b,e:ctl.e||0,cue:null});
@@ -1147,7 +1148,7 @@ function finishDrill(a){if(mode==='lab')return finishLab(a);
   const first=!c.scored;if(first){c.scored=true;drill.scores.push(pts);recShot(a.cut,ok);}
   st.ver++;status();
   const msg=ok?`¡Dentro! +${pts} pts.`+extra:`Fallaste. ${why}`;
-  const msg2=drill.type==='spin'?msg+` Tu golpe: ${spinName(ctl.s,ctl.b,ctl.e||0)} con ${Math.round(ctl.p*100)} %. Referencia: ${spinName(c.ref.s,c.ref.b,0)} con ${Math.round(c.ref.p*100)} %.`:msg;flash(ok?`¡Dentro! +${pts}`:'Fallaste',2200);
+  const msg2=drill.type==='spin'?msg+` Tu golpe: ${spinName(a.sh.s,a.sh.b,a.sh.e||0)} con ${Math.round(a.sh.p*100)} %. Referencia: ${spinName(c.ref.s,c.ref.b,0)} con ${Math.round(c.ref.p*100)} %.`:msg;flash(ok?`¡Dentro! +${pts}`:'Fallaste',2200);
   renderDrill(first?msg2:msg2+' (repetición, no puntúa)');saveStats();
 }
 function drillSummary(){
