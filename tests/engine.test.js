@@ -65,6 +65,24 @@ E.setPhys(REAL);
   ok(d > 0.3 && d < 5, 'física real: hay throw entre 0,3° y 5°', d.toFixed(2) + '°');
 }
 
+console.log('Determinismo entre dispositivos');
+{
+  // Las funciones propias solo usan + - * / y sqrt (exactos en IEEE-754): precisión cercana a Math.*
+  let e = 0;
+  for (let i = 0; i < 4000; i++) { const x = (i - 2000) * 0.0137, y = i / 4000 * 3 + 0.01;
+    e = Math.max(e, Math.abs(E.dsin(x) - Math.sin(x)), Math.abs(E.dcos(x) - Math.cos(x)), Math.abs(E.dpow(i / 4000 + 0.001, y) - Math.pow(i / 4000 + 0.001, y)), Math.abs(E.dexp(-y * 2) / Math.exp(-y * 2) - 1)); }
+  ok(e < 1e-12, 'dsin/dcos/dexp/dpow coinciden con Math.* (error < 1e-12)', e.toExponential(2));
+  // Huella fija de un saque completo: si cambia, la simulación dejó de ser idéntica en todos los dispositivos
+  const fnv = (bs) => { const f = new Float64Array(1), u = new Uint32Array(f.buffer); let h = 2166136261 >>> 0;
+    for (const b of bs) for (const v of [b.x, b.y, b.wx, b.wy, b.wz, b.in ? 1 : 0]) { f[0] = v; for (const w of u) { h = Math.imul(h ^ w, 16777619) >>> 0; } } return h.toString(16); };
+  E.setPhys(REAL);
+  const hr = fnv(run(E.rack(42), { aim: 0.004, p: 1, s: 0.3, b: -0.2, cue: null }).bs);
+  E.setPhys(ARCADE);
+  const ha = fnv(run(E.rack(7), { aim: -0.003, p: 0.8, s: 0, b: 0.4, cue: null }).bs);
+  ok(hr === '2031a1b4', 'huella del saque (física real)', hr);
+  ok(ha === '7f272421', 'huella del saque (arcade)', ha);
+}
+
 console.log('Reglas');
 {
   const legal = [1, 2, 3];

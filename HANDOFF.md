@@ -1,7 +1,7 @@
 # HANDOFF · Pool 8 Pro · Entrenador
 
 Documento de traspaso para cualquier persona o agente que continúe el proyecto.
-Estado a **7 de diciembre de 2026**, commit `c91c81c` en `main` (fase 1 terminada).
+Estado a **7 de diciembre de 2026**: fase 1 terminada; fase 2 con bola 9 integrada (PR #1, fusionado en `main`); determinismo entre dispositivos (DET-01) en la rama `claude/pensive-hamilton-cewo88`. Las secciones 8–10 son la cola viva de trabajo; el resto describe el diseño.
 Léelo completo antes de tocar código.
 
 ---
@@ -35,7 +35,7 @@ src/ui.html          Toda la interfaz (HTML + CSS + JS). Contiene los marcadores
 src/phase1.js        Módulo de la fase 1 (se inserta en /*PHASE1*/)
 build.py             Genera index.html = ui.html con los marcadores sustituidos
 index.html           ARCHIVO GENERADO. Es lo que sirve Netlify. Nunca lo edites a mano
-sw.js                Service worker. const V='pool8-v12' → súbelo (v13, v14…) en CADA versión publicada
+sw.js                Service worker. const V='pool8-v14' → súbelo (v15, v16…) en CADA versión publicada
 manifest.webmanifest, icons/   PWA (fullscreen, iconos 192/512/maskable/apple-touch)
 netlify.toml         publish="." + cabeceras (sin paso de build en Netlify: se sube index.html ya generado)
 vercel.json          Alternativa, no se usa
@@ -48,7 +48,7 @@ tests/engine.test.js Pruebas del motor (node puro, sin dependencias)
 1. Edita `src/…`.
 2. Ejecuta `python3 build.py`.
 3. Comprueba la sintaxis: extrae el último `<script>` de `index.html` a un archivo y ejecuta `node --check`.
-4. Ejecuta `node tests/engine.test.js` (deben pasar todas; ahora son 16).
+4. Ejecuta `node tests/engine.test.js` (deben pasar todas; ahora son 33).
 5. Prueba en navegador. Se usó Playwright sin pantalla a 858×396 con `has_touch=True` y `device_scale_factor=2`, que imita a un teléfono en horizontal.
    - Todo el JS de la interfaz vive dentro de un bloque `{ … }`, así que las variables **no** son globales.
    - Para inspeccionarlas en pruebas, crea una copia temporal de `index.html` con `window.__ev=s=>eval(s);` justo antes de `const RN=['inferior'`.
@@ -66,7 +66,18 @@ Unidades: metros, segundos, rad.
 
 - **Mesa:** `W=2.54`, `H=1.27`.
 - **Bolas:** radio `R=0.028575`.
-- **Paso fijo:** `HS=0.001` s (determinista bit a bit; hay una prueba para ello).
+- **Paso fijo:** `HS=0.001` s.
+- **Determinismo entre dispositivos (DET-01):** `Math.sin/cos/exp/pow/hypot` no dan los mismos bits en todos los navegadores
+  ni procesadores, y un saque amplifica cualquier diferencia. La ruta de simulación (`strike`, `stepBall`, `cushion`,
+  `collide`, `step`, `spd`) usa solo `+ - * /` y `Math.sqrt` (exactos en IEEE-754) mediante `dsin`, `dcos`, `dexp`, `dln`,
+  `dpow`, `hyp` y `hyp3`. Error frente a `Math.*` ≈ 1e-15.
+  - **Regla:** no uses `Math.sin/cos/exp/pow/hypot/atan2/acos` dentro de la simulación. Sí valen `+ - * / sqrt abs min max round`.
+  - El solver y las guías (`cands`, `mkC`, `ease`…) sí usan `Math.*`: solo generan el tiro (`aim`, `p`, `s`, `b`); la
+    simulación de ese tiro es idéntica en todos lados. Por eso un tiro se puede compartir por enlace como esos 4 números.
+  - Dos pruebas fijan la huella (FNV-1a de las posiciones y giros finales) de un saque con física real y otro arcade. Si
+    cambias física, constantes o el orden de las operaciones, la huella cambia a propósito: confirma que el cambio es
+    intencional y actualiza el valor en `tests/engine.test.js`. Se comprobó el mismo resultado en V8 normal y en `--jitless`.
+  - Pendiente: verificar la huella en Safari/Firefox reales (móvil) antes de ofrecer repeticiones o posiciones compartidas.
 
 **Bola** = `{n, x, y, vx, vy, wx, wy, wz, in, m, sl}`
 
@@ -105,7 +116,8 @@ Unidades: metros, segundos, rad.
 - `legalSet(bs, group)` devuelve las bolas legales. Con la mesa abierta son todas menos la 8; cuando tu grupo se acaba, solo `[8]`.
 - `judge(legal, group, isBreak, {ev})` → `{foul, why, win, lose, group, cont, scratch, eightBreak}`.
   - El grupo se asigna con la primera bola legal embocada después del saque.
-  - Todo es bola 8; **no existe bola 9**.
+  - `opts.game==='9'` activa las reglas de bola 9 (`legalSet`, `judge`, `rack9`, `spot9`); sin él, todo es bola 8.
+  - Simplificaciones conocidas: el saque no exige «embocar o 4 bolas a banda»; `spot9` busca a ambos lados del punto de pie (la regla dice solo hacia atrás).
 
 **Solucionador**
 
@@ -120,7 +132,7 @@ Unidades: metros, segundos, rad.
 - `st` admite `targets`, `pocket`, `bankOnly`, `drill`, `inHand` e `isBreak` (`solveBreak`).
 - El plan devuelto lleva `{shot, meta:{n, k, cut, bank}, next, cueEnd, pots, pos, …}`.
 - Se ejecuta en un **Web Worker** creado con `ENGINE.toString()` + `WMAIN` (no hay archivos aparte).
-- **Exporta:** `setPhys, PK, mkC, W, H, R, PAIM, spd, clone, mk, rack, strike, step, simulate, newEv, legalSet, judge, cands, nextInfo, solve, clearPath, posScore, isSolid, isStripe`.
+- **Exporta:** `dsin, dcos, dexp, dln, dpow, setPhys, PK, mkC, W, H, R, PAIM, spd, clone, mk, rack, strike, step, simulate, newEv, legalSet, judge, cands, nextInfo, solve, clearPath, posScore, isSolid, isStripe` (más `rack9`, `spot9`).
 
 ---
 
@@ -405,7 +417,11 @@ Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones an
 
 | ID | Referencia | Tarea | Estado |
 |---|---|---|---|
+| DET-01 | 3 | Determinismo entre dispositivos (matemática propia + huella en pruebas) | EN VALIDACIÓN (falta confirmar en Safari/Firefox reales) |
 | P2-01 | 6.1 | Validar bola 9 en móvil y solver | EN VALIDACIÓN |
+| P2-02 | 6.2 | Mandíbulas de troneras (opcional, desactivable en `arcade`) | PENDIENTE |
+| CAL-01 | 3 | Calibrar el saque: 40 saques rectos al 100 % no emboca ninguna bola; comparar con datos reales | PENDIENTE |
+| DOC-01 | 1 | Fuente Google Fonts rompe la regla «sin CDNs»: alojarla localmente | PENDIENTE |
 | PWA-01 | 9 | Caché aislada, respuestas válidas y fallback offline | PENDIENTE |
 | PWA-02 | 9 | Instalación asistida Android/iOS | PENDIENTE |
 | PWA-03 | 9 | Actualización controlada sin interrumpir partidas | PENDIENTE |
@@ -475,3 +491,6 @@ Checkpoint CUE-01 avanzado: `b473540faebc5e374127cd5aa2474ac21e689a59` en PR #2.
 
 ### P2-01 — checkpoint 2026-12-07
 CI del SHA `9638c1e2d936e9370dbfd56065593afbce508a3e` correcta (run 47786993672). Regresión integral bola 9 desde saque: 30/30 pruebas con adaptador JS, commit `dcc487caa46cb9ae816fd625f89157d3b9a83d0c`. Pendiente CI nueva y validación móvil. Rama `test/playwright-mobile` de Claude activa; no duplicar su infraestructura. CUE-01 colaborativa queda fuera de esta ejecución; no ampliar ingeniería estructural. No fusionar ni publicar.
+
+### DET-01 — checkpoint 2026-12-07
+Rama `claude/pensive-hamilton-cewo88`. Sustituidas en la ruta de simulación las funciones `Math` dependientes de la plataforma por versiones propias (ver sección 3). 33/33 pruebas, incluidas la precisión de las funciones (< 1e-12) y dos huellas fijas de saque. Mismo resultado en V8 normal y `--jitless`. `index.html` regenerado, `sw.js` en `pool8-v14`. Falta: confirmar la huella en Safari y Firefox reales, y revisión de Omar antes de fusionar a `main`.
