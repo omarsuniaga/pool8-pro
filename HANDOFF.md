@@ -405,7 +405,7 @@ Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones an
 
 | ID | Referencia | Tarea | Estado |
 |---|---|---|---|
-| P2-01 | 6.1 | Validar bola 9 en móvil y solver | ASUMIDA |
+| P2-01 | 6.1 | Validar bola 9 en móvil y solver | EN VALIDACIÓN |
 | PWA-01 | 9 | Caché aislada, respuestas válidas y fallback offline | PENDIENTE |
 | PWA-02 | 9 | Instalación asistida Android/iOS | PENDIENTE |
 | PWA-03 | 9 | Actualización controlada sin interrumpir partidas | PENDIENTE |
@@ -472,3 +472,6 @@ ChatGPT, por solicitud directa de Omar. Rama independiente `feature/cue-lab` des
 Checkpoint CUE-01: núcleo `src/cue-lab.js` y `tests/cue-lab.test.js` en `feature/cue-lab`, commit `573815813ddd7dbd8cb6ad2cff00d607ef3ab8de`, PR #2. Pruebas estructurales ejecutadas con adaptador JS; falta Node/CI, integración build/UI y revisión cruzada. Mantener ASUMIDA-COLAB; motor intacto.
 
 Checkpoint CUE-01 avanzado: `b473540faebc5e374127cd5aa2474ac21e689a59` en PR #2. Capas concéntricas, hueco variable, contrapesos puntuales, inercia axial/transversal y EI local mediante cuadratura. 23 aserciones aprobadas con adaptador JS; Node/CI pendientes. EI supone adherencia perfecta y módulo efectivo nominal; contrapesos puntuales no aportan inercia axial propia. Próximo: editor gráfico, integración build y CI, revisión Claude. No modificar motor todavía.
+
+### P2-01 — checkpoint 2026-12-07
+CI del SHA `9638c1e2d936e9370dbfd56065593afbce508a3e` correcta (run 47786993672). Regresión integral bola 9 desde saque: 30/30 pruebas con adaptador JS, commit `dcc487caa46cb9ae816fd625f89157d3b9a83d0c`. Pendiente CI nueva y validación móvil. Rama `test/playwright-mobile` de Claude activa; no duplicar su infraestructura. CUE-01 colaborativa queda fuera de esta ejecución; no ampliar ingeniería estructural. No fusionar ni publicar.
