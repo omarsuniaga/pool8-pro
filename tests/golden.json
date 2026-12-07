@@ -1,0 +1,210 @@
+{
+ "arcade: saque al 100 %": {
+  "hash": "1010aad69072ed6c",
+  "summary": {
+   "steps": 6507,
+   "first": 11,
+   "pots": [
+    11,
+    1
+   ],
+   "rails": 18
+  }
+ },
+ "arcade: saque con efecto abajo": {
+  "hash": "bac506189159bc57",
+  "summary": {
+   "steps": 7720,
+   "first": 3,
+   "pots": [],
+   "rails": 20
+  }
+ },
+ "arcade: 4 bandas a toda potencia": {
+  "hash": "165540163efe95d7",
+  "summary": {
+   "steps": 7967,
+   "first": null,
+   "pots": [],
+   "rails": 7
+  }
+ },
+ "arcade: recto con retroceso": {
+  "hash": "0c9f13dfceed9c05",
+  "summary": {
+   "steps": 6935,
+   "first": 1,
+   "pots": [],
+   "rails": 3
+  }
+ },
+ "arcade: recto con seguimiento": {
+  "hash": "9c039e99a1de2368",
+  "summary": {
+   "steps": 7322,
+   "first": 2,
+   "pots": [],
+   "rails": 3
+  }
+ },
+ "arcade: corte a la esquina": {
+  "hash": "c097ce2af105a0e9",
+  "summary": {
+   "steps": 3569,
+   "first": 3,
+   "pots": [
+    3
+   ],
+   "rails": 1
+  }
+ },
+ "arcade: efecto derecho a banda": {
+  "hash": "fad3d28413406c10",
+  "summary": {
+   "steps": 8073,
+   "first": null,
+   "pots": [],
+   "rails": 4
+  }
+ },
+ "arcade: efecto izquierdo a banda": {
+  "hash": "a7a0f0673e062fb3",
+  "summary": {
+   "steps": 617,
+   "first": null,
+   "pots": [
+    0
+   ],
+   "rails": 1
+  }
+ },
+ "arcade: massé con elevación": {
+  "hash": "b324d6bc1f6e44a8",
+  "summary": {
+   "steps": 8906,
+   "first": null,
+   "pots": [],
+   "rails": 4
+  }
+ },
+ "arcade: tres bolas en cadena": {
+  "hash": "bbc22866fad037a5",
+  "summary": {
+   "steps": 2404,
+   "first": 4,
+   "pots": [
+    4,
+    5
+   ],
+   "rails": 2
+  }
+ },
+ "real: saque al 100 %": {
+  "hash": "32ec5d9b01d0e3ab",
+  "summary": {
+   "steps": 7317,
+   "first": 11,
+   "pots": [],
+   "rails": 18
+  }
+ },
+ "real: saque con efecto abajo": {
+  "hash": "2d2b4531616f0a0e",
+  "summary": {
+   "steps": 7914,
+   "first": 3,
+   "pots": [],
+   "rails": 22
+  }
+ },
+ "real: 4 bandas a toda potencia": {
+  "hash": "2ab38ff07c13c5b0",
+  "summary": {
+   "steps": 8642,
+   "first": null,
+   "pots": [],
+   "rails": 7
+  }
+ },
+ "real: recto con retroceso": {
+  "hash": "e410446401384a24",
+  "summary": {
+   "steps": 4550,
+   "first": 1,
+   "pots": [],
+   "rails": 3
+  }
+ },
+ "real: recto con seguimiento": {
+  "hash": "0b717db025788492",
+  "summary": {
+   "steps": 6274,
+   "first": 2,
+   "pots": [],
+   "rails": 3
+  }
+ },
+ "real: corte a la esquina": {
+  "hash": "eb822f3fb75259b8",
+  "summary": {
+   "steps": 3352,
+   "first": 3,
+   "pots": [
+    3
+   ],
+   "rails": 1
+  }
+ },
+ "real: efecto derecho a banda": {
+  "hash": "13cc0b63525dcc2c",
+  "summary": {
+   "steps": 7520,
+   "first": null,
+   "pots": [],
+   "rails": 4
+  }
+ },
+ "real: efecto izquierdo a banda": {
+  "hash": "5f0b905ea548236d",
+  "summary": {
+   "steps": 814,
+   "first": null,
+   "pots": [
+    0
+   ],
+   "rails": 1
+  }
+ },
+ "real: massé con elevación": {
+  "hash": "502eff837d72fbb9",
+  "summary": {
+   "steps": 5528,
+   "first": null,
+   "pots": [],
+   "rails": 2
+  }
+ },
+ "real: tres bolas en cadena": {
+  "hash": "f3159fea1ce1d6a2",
+  "summary": {
+   "steps": 2399,
+   "first": 4,
+   "pots": [
+    5,
+    4
+   ],
+   "rails": 1
+  }
+ },
+ "torneo: corte fino rápido": {
+  "hash": "8e6fbfe4d87bddfa",
+  "summary": {
+   "steps": 9721,
+   "first": 6,
+   "pots": [
+    0
+   ],
+   "rails": 10
+  }
+ }
+}

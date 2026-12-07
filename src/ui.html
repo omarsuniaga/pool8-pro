@@ -1072,7 +1072,7 @@ else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){$('bInstall').style.displ
 $('tMute').onclick=()=>{muted=!muted;store.set('pool8mute',muted);$('tMute').textContent='Sonido: '+(muted?'no':'sí');if(!muted)sfx(1,2);};
 $('tMute').textContent='Sonido: '+(muted?'no':'sí');
 document.addEventListener('pointerdown',()=>ac(),{once:true});
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
   if(q==='stats'){openPanel(true);showTab('stats');return;}
   if(q==='cues'){openMenu(true);$('cueSec').scrollIntoView({block:'start'});return;}

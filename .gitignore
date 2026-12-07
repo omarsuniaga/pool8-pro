@@ -6,3 +6,6 @@ node_modules/
 *.pem
 *.key
 .DS_Store
+build-test/
+test-results/
+__pycache__/
