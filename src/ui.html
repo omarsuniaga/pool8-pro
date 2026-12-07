@@ -63,6 +63,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="qb "  data-q="game" aria-label="Partida"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="2.2"/><circle cx="12" cy="14.5" r="2.6"/></svg><small>Partida</small></button>
     <button class="qb "  data-q="aim" aria-label="Puntería"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><small>Puntería</small></button>
     <button class="qb "  data-q="pos" aria-label="Posición"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><small>Posición</small></button>
+    <button class="qb "  data-q="vs" aria-label="Contra la PC"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9 13h.01M15 13h.01M9.5 16h5"/><circle cx="12" cy="4" r="1"/></svg><small>vs PC</small></button>
     <button class="qb "  data-q="spin" aria-label="Efectos"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="15" cy="9" r="1.6" fill="currentColor"/><path d="M4 12a8 8 0 0 1 4-7"/></svg><small>Efectos</small></button>
     <button class="qb "  data-q="bank" aria-label="Bandas"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 12 6l8 14"/></svg><small>Bandas</small></button>
     <button class="qb on" id="bAssist" aria-label="Asistente"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/></svg><small>Asistente</small></button>
@@ -153,7 +154,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .stbar{top:3px;left:27%;transform:translateX(-50%);justify-content:center;flex-wrap:nowrap;max-width:44%;overflow:hidden}
   .stbar .pill:nth-child(n+4):not(.hand),.stbar .chip{display:none}
   #msg{top:12%;font-size:13px}
-  .panel{position:absolute;z-index:6;right:0;top:0;bottom:0;width:min(340px,44vw);grid-row:auto;grid-column:auto;background:rgba(19,33,56,.97);border-left:1px solid var(--line);box-shadow:-10px 0 28px rgba(0,0,0,.45);padding:8px 10px 14px max(10px,env(safe-area-inset-right))}
+  .panel{position:absolute;z-index:6;right:calc(56px + env(safe-area-inset-right));top:46px;bottom:0;width:min(330px,42vw);border-radius:14px 0 0 0;grid-row:auto;grid-column:auto;background:rgba(19,33,56,.97);border-left:1px solid var(--line);box-shadow:-10px 0 28px rgba(0,0,0,.45);padding:8px 10px 14px max(10px,env(safe-area-inset-right))}
   .ptabs{top:-8px}
   .ptabs button{min-height:34px}
   .sec{padding:10px;margin-bottom:8px}.sec h3{font-size:16px}.sec p{font-size:13.5px}
@@ -195,6 +196,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <aside class="panel" id="panel">
   <div class="ptabs"><button id="tabCoach" class="alt on">Entrenador</button><button id="tabStats" class="alt">Estadísticas</button><button id="pClose" class="alt ic" aria-label="Cerrar panel"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="vCoach">
+    <div class="sec" id="secVs" style="display:none"><h3>Contra la PC</h3>
+      <div class="big" id="vsScore" style="font-size:24px">Tú 0 – 0 PC</div>
+      <p id="vsInfo" style="font-size:13.5px"></p>
+      <div class="seg" id="vsLv" style="flex-wrap:wrap"></div>
+      <p id="vsWhy" style="font-size:13.5px;margin-top:8px"></p>
+      <button id="vsNew" class="green" style="width:100%">Nueva partida contra la PC</button></div>
     <div class="sec" id="secTheory" style="display:none"><h3>Dónde golpear la bola blanca</h3>
       <p style="font-size:14px">Toca una zona: se marca el punto de golpe y verás en la mesa el recorrido real de la blanca.</p>
       <div id="thGrid" class="thg"></div><p id="thTxt" style="font-size:14px;margin-top:8px"></p>
@@ -241,6 +248,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button data-mode="game"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="2.2"/><circle cx="12" cy="14.5" r="2.6"/></svg><span>Partida de bola 8<small>Con tiro perfecto y jugada perfecta desde el saque</small></span></button>
       <button data-mode="aim" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Ejercicio: puntería<small>10 cortes de 0° a 60° a una tronera marcada</small></span></button>
       <button data-mode="pos" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span>Ejercicio: posición<small>Emboca y deja la blanca en la zona verde</small></span></button>
+      <button data-mode="vs" class="green"><span>Jugar contra la PC<small>5 niveles + adaptativo: la PC también falla</small></span></button>
       <button data-mode="spin" class="alt"><span>Efectos de la bola blanca<small>Teoría + 10 tiros: seco, retroceso, seguimiento, 90° y efecto en banda</small></span></button>
       <button data-mode="bank" class="alt"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 12 6l8 14"/></svg><span>Ejercicio: bandas<small>Mete la bola con al menos una banda (rombos)</small></span></button>
     </div>
@@ -278,7 +286,7 @@ const COL={1:'#f5c518',2:'#1f5fd1',3:'#e0312a',4:'#6b2fa3',5:'#ff7f1e',6:'#139a5
 const PN=['esquina inferior izquierda','central inferior','esquina inferior derecha','esquina superior izquierda','central superior','esquina superior derecha'];
 const PDRAW=[[0,0],[W/2,-0.025],[W,0],[0,H],[W/2,H+0.025],[W,H]];
 const RN=['inferior','superior','izquierda','derecha'];
-const MODES={game:'Partida',aim:'Puntería',pos:'Posición',bank:'Bandas',lab:'Calibrar',spin:'Efectos'};
+const MODES={vs:'Contra la PC',game:'Partida',aim:'Puntería',pos:'Posición',bank:'Bandas',lab:'Calibrar',spin:'Efectos'};
 const $=id=>document.getElementById(id);
 const PLAYI="<svg class=\"ti\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4v16l13-8z\" fill=\"currentColor\"/></svg>",STOPI="<svg class=\"ti\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg>";
 const cv=$('cv'),cx=cv.getContext('2d'),app=$('app');
@@ -327,7 +335,10 @@ function flash(t,ms){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTim
 function chipHtml(n){const solid=n<=8,c=COL[solid?n:n-8];return`<span class="chip" style="background:${solid?c:`linear-gradient(#fff 28%,${c} 28%,${c} 72%,#fff 72%)`};${n===8?'color:#fff':''}">${n}</span>`;}
 function status(){
   let h=`<span class="pill">${MODES[mode]}</span>`;
-  if(mode==='game'){const g=st.group,mine=E.legalSet(st.bs,g);
+  if(mode==='vs'){const t=st.turn==='me';h+=`<span class="pill${t?' hand':''}">${t?'Tu turno':'Turno PC'}</span>`;
+    h+=`<span class="pill">Tú: ${st.gMe?st.gMe==='solid'?'lisas':'rayadas':st.isBreak?'saque':'abierta'}</span>`;if(st.gMe)h+=E.legalSet(st.bs,st.gMe).map(chipHtml).join('');
+    h+=`<span class="pill">${vs.me}–${vs.cpu}</span>`;}
+  else if(mode==='game'){const g=st.group,mine=E.legalSet(st.bs,g);
     h+=`<span class="pill">${g?g==='solid'?'Lisas':'Rayadas':st.isBreak?'Saque':'Abierta'}</span>`;
     if(g)h+=mine.map(chipHtml).join('');h+=`<span class="pill">Racha ${st.streak}</span>`;}
   else if(drill){const tot=drill.scores.reduce((a,b)=>a+b,0);h+=`<span class="pill">${Math.min(drill.idx+1,drill.total)}/${drill.total}</span><span class="pill">${tot} pts</span>`;}
@@ -479,7 +490,7 @@ function traceGuide(p,d,maxB,ex){
 function clipLen(pts,len){const out=[pts[0]];let left=len;for(let i=1;i<pts.length;i++){const a=out[out.length-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d>=left){out.push([a[0]+(b[0]-a[0])*left/d,a[1]+(b[1]-a[1])*left/d]);break;}out.push(b);left-=d;}return out;}
 function diamondTags(bounces){for(const b of bounces){const v=b.r<2?b.q[0]/(W/8):b.q[1]/(H/4),p=[b.q[0]-b.n[0]*(R+RAIL*0.55),b.q[1]-b.n[1]*(R+RAIL*0.55)];ring(b.q,0.012,'#fff',1.5,null,'#fff');tag(p,v.toFixed(1).replace('.',','),'#ffe9a8');}}
 function pocketMark(k,col){const p=S(...PDRAW[k]);cx.strokeStyle=col;cx.lineWidth=3;cx.beginPath();cx.arc(p[0],p[1],0.085*V.sc,0,7);cx.stroke();}
-function legalNow(){return mode==='game'?(st.isBreak?null:E.legalSet(st.bs,st.group)):drill&&drill.cur?[drill.cur.n]:null;}
+function legalNow(){return (mode==='game'||mode==='vs')?(st.isBreak?null:E.legalSet(st.bs,st.group)):drill&&drill.cur?[drill.cur.n]:null;}
 function drawGuide(){
   const c=st.bs[0],p=[c.x,c.y],pro=glvl>=1;let d=[Math.cos(ctl.aim),Math.sin(ctl.aim)];
   const tr=traceGuide(p,d,pro?3:0,[0]);
@@ -573,6 +584,7 @@ function saveStats(){store.set('pool8stats',stats);if($('vStats').style.display!
 function recShot(cut,made){if(cut==null)return;stats.shots++;if(made)stats.made++;const i=Math.min(4,Math.floor(cut*180/Math.PI/15));stats.cuts[i][0]++;if(made)stats.cuts[i][1]++;saveStats();}
 function finish(){
   const a=anim;st.bs=a.bs;trailsLast={};for(const n in a.tr)if(+n===0||a.ev.pots.includes(+n)||+n===a.ev.first)trailsLast[n]=a.tr[n];anim=null;
+  if(mode==='vs')return finishVs(a);
   if(mode!=='game')return finishDrill(a);
   const j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});
   st.isBreak=false;st.shots++;st.group=j.group;st.ver++;
@@ -631,8 +643,8 @@ let assist=store.get('pool8assist',true);
 async function assistBall(n){
   if(anim||busy||st.over)return;
   let stx=solveSt();
-  if(!st.isBreak){const L=mode==='game'?E.legalSet(st.bs,st.group):drill&&drill.cur?[drill.cur.n]:[n];
-    if(!L.includes(n)){flash(`La bola ${n} no es tuya: apunta, pero no hay tiro perfecto`);return;}stx=Object.assign(stx,{targets:[n]});if(mode!=='game')stx.pocket=drill.cur.k;}
+  if(!st.isBreak){const L=(mode==='game'||mode==='vs')?E.legalSet(st.bs,st.group):drill&&drill.cur?[drill.cur.n]:[n];
+    if(!L.includes(n)){flash(`La bola ${n} no es tuya: apunta, pero no hay tiro perfecto`);return;}stx=Object.assign(stx,{targets:[n]});if(drill&&drill.cur)stx.pocket=drill.cur.k;}
   const pl=await solveNow(st.isBreak?'Calculando saque perfecto…':`Tiro perfecto para la bola ${n}…`,stx);
   if(!pl||!pl.success){flash(`No encontré un tiro limpio para la bola ${n}: prueba otra`);return;}
   setHint(pl);applyPlan(pl);if(drill&&drill.cur&&!drill.cur.scored){drill.cur.hinted=true;renderDrill();}
@@ -718,6 +730,76 @@ function renderTheory(){
   $('secTheory').style.display=mode==='spin'?'block':'none';if(mode!=='spin')return;
   $('thGrid').innerHTML=ZONES.map((z,i)=>`<button class="alt zb" data-z="${i}" aria-label="${z[2]}" title="${z[2]}" style="--x:${50+z[0]*40}%;--y:${50-z[1]*40}%"><i></i></button>`).join('');
 }
+const LEVELS=[
+ {id:'ini',name:'Principiante',elo:700,aim:1.8,pow:0.16,wild:0.22,think:'easy',
+  d:'Elige la bola más fácil, no piensa en la posición y falla a menudo.'},
+ {id:'afi',name:'Aficionado',elo:900,aim:1.0,pow:0.1,wild:0.12,think:'pot',
+  d:'Busca meter, apenas usa efecto y comete errores de puntería y de fuerza.'},
+ {id:'int',name:'Intermedio',elo:1100,aim:0.55,pow:0.06,wild:0.06,think:'pos',
+  d:'Piensa en dónde queda la blanca, pero a veces falla el corte o la fuerza.'},
+ {id:'ava',name:'Avanzado',elo:1350,aim:0.28,pow:0.035,wild:0.025,think:'pos',
+  d:'Buen control de la blanca y pocos errores.'},
+ {id:'pro',name:'Pro',elo:1650,aim:0.12,pow:0.015,wild:0.008,think:'pos',
+  d:'Casi sin errores. Te deja pocas oportunidades.'},
+ {id:'auto',name:'Adaptativo',d:'Se ajusta a tu nivel (Elo) después de cada partida para que el duelo esté parejo.'}];
+let vs={lv:store.get('pool8vslv','auto'),me:0,cpu:0,elo:store.get('pool8elo',1000),why:'',firstBreak:'me'};
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function curLevel(){if(vs.lv!=='auto')return LEVELS.find(l=>l.id===vs.lv);
+  const L=LEVELS.slice(0,5),e=vs.elo;if(e<=L[0].elo)return L[0];if(e>=L[4].elo)return L[4];
+  for(let i=0;i<4;i++)if(e<=L[i+1].elo){const t=(e-L[i].elo)/(L[i+1].elo-L[i].elo),a=L[i],b=L[i+1];return{id:'auto',name:'Adaptativo',elo:e,aim:a.aim+(b.aim-a.aim)*t,pow:a.pow+(b.pow-a.pow)*t,wild:a.wild+(b.wild-a.wild)*t,think:t<0.5?a.think:b.think};}}
+function newVs(){stopAuto();mode='vs';drill=null;seed=Math.random()*1e9|0;st=freshState(E.rack(seed),true);
+  st.turn=vs.firstBreak;st.gMe=null;st.gCpu=null;hist=[];setHint(null);trailsLast=null;logs=[];renderLog();
+  const c=st.bs[0];ctl.aim=Math.atan2(H/2-c.y,W*0.75-c.x);ctl.s=0;ctl.b=0;vs.why='';openPanel(true);showTab('coach');renderPanel();renderVs();status();
+  flash(st.turn==='me'?'Sacas tú':'Saca la PC',1800);if(st.turn==='cpu')setTimeout(cpuTurn,900);}
+function renderVs(){if(mode!=='vs')return;const L=curLevel();
+  $('vsScore').textContent=`Tú ${vs.me} – ${vs.cpu} PC`;
+  $('vsInfo').innerHTML=`Nivel: <b>${vs.lv==='auto'?'Adaptativo ('+L.name+' ≈ '+Math.round(vs.elo)+')':L.name}</b>. ${vs.lv==='auto'?LEVELS[5].d:L.d}<br>Tu Elo: <b>${Math.round(vs.elo)}</b>`;
+  $('vsLv').innerHTML=LEVELS.map(l=>`<button class="alt${l.id===vs.lv?' on':''}" data-lv="${l.id}" style="flex:1 1 30%;min-height:36px">${l.name}</button>`).join('');
+  $('vsWhy').innerHTML=vs.why;}
+function easyPlan(){const L=E.legalSet(st.bs,st.group),cs=E.cands(st.bs,L,null,false).sort((a,b)=>b.ease-a.ease);
+  if(!cs.length)return null;const c=cs[Math.random()<0.7?0:Math.min(cs.length-1,1)];
+  return{success:true,shot:{aim:c.aim,p:Math.min(0.75,0.14+0.2*(c.dc+c.dp)),s:0,b:0,cue:null},meta:{n:c.n,k:c.k,cut:c.cut,bank:null},next:null,cueEnd:null,pos:0};}
+function fallbackPlan(){const L=E.legalSet(st.bs,st.group),c=st.bs[0];let best=null,bd=1e9;
+  for(const n of L){const o=st.bs.find(b=>b.n===n);if(!o||o.in)continue;const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o;}}
+  if(!best)return null;return{success:false,safety:true,shot:{aim:Math.atan2(best.y-c.y,best.x-c.x),p:0.35,s:0,b:0,cue:null},meta:{n:best.n,k:-1,cut:0,bank:null},cueEnd:null,pos:0};}
+async function cpuTurn(){
+  if(mode!=='vs'||st.turn!=='cpu'||st.over||anim||busy)return;
+  const L=curLevel();let pl=null;
+  if(L.think==='easy'&&!st.isBreak&&!st.inHand)pl=easyPlan();
+  if(!pl){pl=await solveNow('La PC está pensando…');}
+  if(mode!=='vs'||st.turn!=='cpu')return;
+  if(!pl||(!pl.success&&!pl.safety))pl=fallbackPlan()||pl;
+  if(!pl){flash('La PC no encuentra tiro: te cede el turno');st.turn='me';st.group=st.gMe;st.inHand=true;st.ver++;status();return;}
+  const sh=Object.assign({},pl.shot);
+  if(L.think==='pot'){sh.s=0;sh.b=Math.max(-0.3,Math.min(0.3,sh.b));}
+  let err=gauss()*L.aim;if(Math.random()<L.wild)err+=(Math.random()<.5?-1:1)*(2+Math.random()*2.5);
+  if(!st.isBreak)sh.aim+=err*Math.PI/180;sh.p=Math.max(0.06,Math.min(1,sh.p*(1+gauss()*L.pow)));
+  if(sh.cue&&(st.inHand||st.isBreak)){st.bs[0].x=sh.cue[0];st.bs[0].y=sh.cue[1];}
+  const what=pl.isBreak?'Saque':pl.safety?`Seguridad a la bola ${pl.meta.n}`:`Bola ${pl.meta.n} a la ${PN[pl.meta.k]}`+(pl.meta.bank?' por banda':'');
+  vs.why=`<b>La PC (${L.name}) intentó:</b> ${what}, fuerza ${Math.round(sh.p*100)} %, ${spinW(sh)}.`+(st.isBreak?'':` Su error de puntería en este tiro: ${Math.abs(err).toFixed(1).replace('.',',')}°.`);
+  vs.pending=pl;renderVs();setHint(null);
+  ctl.aim=sh.aim;ctl.p=sh.p;ctl.s=sh.s;ctl.b=sh.b;ctl.e=0;drawSpin();
+  setTimeout(()=>{if(mode==='vs'&&st.turn==='cpu'&&!st.over)shoot(sh,null);},1000/Math.max(1,spdMul*0.7));}
+function finishVs(a){
+  const shooter=st.turn,j=E.judge(a.legal,st.group,a.wasBreak,{ev:a.ev});
+  st.isBreak=false;st.shots++;
+  if(j.group&&!st.group){if(shooter==='me'){st.gMe=j.group;st.gCpu=j.group==='solid'?'stripe':'solid';}else{st.gCpu=j.group;st.gMe=j.group==='solid'?'stripe':'solid';}}
+  if(j.eightBreak){const e=st.bs.find(b=>b.n===8);e.in=false;e.y=H/2;e.x=freeSpot(W*0.75,H/2,st.bs);}
+  if(j.scratch){const c=st.bs[0];c.in=false;c.y=H/2;c.x=W*0.25;while(st.bs.some(b=>b.n&&!b.in&&Math.hypot(b.x-c.x,b.y-c.y)<2.05*R))c.y+=2.1*R;}
+  const who=shooter==='me'?'Tú':'La PC',objs=a.ev.pots.filter(n=>n);let msg='';
+  if(shooter==='me'&&!a.wasBreak)recShot(a.cut,j.cont);
+  if(j.win||j.lose){st.over=true;const iWin=(shooter==='me')===j.win;if(iWin)vs.me++;else vs.cpu++;
+    const L=curLevel(),Ea=1/(1+Math.pow(10,((L.elo||1000)-vs.elo)/400));vs.elo=Math.max(400,vs.elo+32*((iWin?1:0)-Ea));store.set('pool8elo',vs.elo);
+    vs.firstBreak=vs.firstBreak==='me'?'cpu':'me';
+    msg=iWin?(j.win?'¡Ganaste la partida!':'La PC metió la 8 antes de tiempo: ¡ganas tú!'):(j.win?'La PC ganó la partida':'Metiste la 8 antes de tiempo: gana la PC');flash(msg,4000);}
+  else if(j.cont){msg=`${who}: embocada ${objs.join(', ')}. Sigue tirando.`;flash(shooter==='me'?'¡Bien! Sigues tú':'La PC emboca y sigue',1600);}
+  else{st.turn=shooter==='me'?'cpu':'me';msg=j.foul?`Falta de ${shooter==='me'?'tu parte':'la PC'}: ${j.why}. Bola en mano para ${st.turn==='me'?'ti':'la PC'}.`:`${who} ${objs.length?'no metió una bola de su grupo':'falló'}. Turno de ${st.turn==='me'?'ti':'la PC'}.`;flash(st.turn==='me'?'Tu turno':'Turno de la PC',1600);}
+  st.inHand=!st.over&&j.foul;st.group=st.turn==='me'?st.gMe:st.gCpu;st.ver++;
+  if(shooter==='cpu'&&vs.pending){vs.why+=` <b>Resultado:</b> ${j.cont?'le salió':j.foul?'cometió falta':'falló'}.`;vs.pending=null;}
+  else if(shooter==='me')vs.why=msg;
+  renderVs();status();
+  if(!st.over&&st.turn==='cpu')setTimeout(cpuTurn,900);
+}
 function startDrill(type){stopAuto();mode=type;drill={type,idx:0,total:10,scores:[],cur:null};hist=[];logs=[];renderLog();openPanel(true);renderPanel();nextDrill();}
 async function nextDrill(){
   if(drill.scores.length>=drill.total)return drillSummary();
@@ -800,7 +882,7 @@ function renderDrill(res){
 
 /* ---------- panel y estadísticas ---------- */
 function openPanel(on){app.classList.toggle('po',on);requestAnimationFrame(resize);}
-function renderPanel(){renderTheory();$('secDrill').style.display=mode==='game'?'none':'block';$('secCoach').style.display=mode==='lab'?'none':'block';$('secLog').style.display=mode==='game'?'block':'none';$('secGrade').style.display=mode==='game'?'block':'none';}
+function renderPanel(){renderTheory();$('secVs').style.display=mode==='vs'?'block':'none';$('secDrill').style.display=mode==='game'?'none':'block';$('secCoach').style.display=mode==='lab'?'none':'block';$('secLog').style.display=mode==='game'?'block':'none';$('secGrade').style.display=mode==='game'?'block':'none';if(mode==='vs')$('secDrill').style.display='none';}
 function showTab(t){$('vCoach').style.display=t==='coach'?'block':'none';$('vStats').style.display=t==='stats'?'block':'none';$('tabCoach').classList.toggle('on',t==='coach');$('tabStats').classList.toggle('on',t==='stats');if(t==='stats')renderStats();}
 function renderStats(){
   const pct=(m,a)=>a?Math.round(m/a*100):0,lab=['0–15°','15–30°','30–45°','45–60°','60°+'];
@@ -828,7 +910,7 @@ function tickClock(){const now=performance.now(),dt=(now-lastT)/1000;lastT=now;c
   if(anim||busy||menu.classList.contains('open')){el.style.display='none';return;}
   clockT+=dt;const lim=cueClock(),f=Math.max(0,1-clockT/lim);el.style.display='block';el.style.transform=`scaleX(${f})`;el.style.background=f<0.25?'var(--red)':f<0.5?'var(--gold)':'var(--green)';
   if(clockT>=lim){st.inHand=true;st.streak=0;st.ver++;flash('Se acabó el tiempo: bola en mano para el rival (practica más rápido)',3000);status();}}
-const locked=()=>anim||busy||auto||st.over;
+const locked=()=>anim||busy||auto||st.over||(mode==='vs'&&st.turn==='cpu');
 function setAim(p){const c=st.bs[0];if(Math.hypot(p[0]-c.x,p[1]-c.y)>R)ctl.aim=Math.atan2(p[1]-c.y,p[0]-c.x);}
 function clampCue(p){const maxX=st.isBreak?W*0.25:W-R;return[Math.min(maxX,Math.max(R,p[0])),Math.min(H-R,Math.max(R,p[1]))];}
 let tp=null;
@@ -887,7 +969,9 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.datase
   if(q==='stats'){openPanel(true);showTab('stats');return;}
   if(q==='cues'){openMenu(true);$('cueSec').scrollIntoView({block:'start'});return;}
   if(busy){flash('Espera un momento…');return;}anim=null;
-  if(q==='game')newGame();else if(q==='lab')startLab();else startDrill(q);});
+  if(q==='game')newGame();else if(q==='vs')newVs();else if(q==='lab')startLab();else startDrill(q);});
+$('vsNew').onclick=()=>{if(busy)return;anim=null;newVs();};
+$('vsLv').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;vs.lv=b.dataset.lv;store.set('pool8vslv',vs.lv);renderVs();flash('Nivel: '+LEVELS.find(l=>l.id===vs.lv).name+' (se aplica desde el próximo tiro de la PC)',2200);});
 $('bApply').onclick=()=>{if(hint&&hint.ver===st.ver&&!anim){applyPlan(hint.plan);flash('Listo: arrastra la barra hasta la marca dorada o pulsa Tirar');}};
 $('bAuto').onclick=()=>auto?stopAuto():startAuto();
 $('bUndo').onclick=()=>{if(anim||busy||!hist.length)return;stopAuto();restore(hist.pop());};
@@ -896,7 +980,7 @@ $('thGrid').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if
 $('tabCoach').onclick=()=>showTab('coach');$('tabStats').onclick=()=>showTab('stats');
 const menu=$('menu'),openMenu=o=>{menu.classList.toggle('open',o);segUpd();};
 $('bMenu').onclick=()=>openMenu(true);$('mClose').onclick=()=>openMenu(false);menu.addEventListener('click',e=>{if(e.target===menu)openMenu(false);});
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(busy){flash('Espera un momento…');return;}anim=null;openMenu(false);const m=b.dataset.mode;if(m==='game')newGame();else startDrill(m);});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(busy){flash('Espera un momento…');return;}anim=null;openMenu(false);const m=b.dataset.mode;if(m==='game')newGame();else if(m==='vs')newVs();else startDrill(m);});
 function physUI(){
   $('phSeg').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button class="alt${k===preset?' on':''}" data-ph="${k}" style="flex:1 1 40%">${p.lab}</button>`).join('');
   const p=physNow();$('phInfo').innerHTML=`${p.info}<br>Deslizamiento ${p.mus.toFixed(2).replace('.',',')} · rodadura ${p.mur.toFixed(3).replace('.',',')} · banda ${p.er.toFixed(2).replace('.',',')} · throw ${p.mub?'sí':'no'} · desvío ${p.sq?p.sq.toString().replace('.',',')+'°':'no'}`;
