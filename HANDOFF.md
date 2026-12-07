@@ -498,8 +498,10 @@ VIS-01: rama feature/visual-polish, último checkpoint conocido 227fcb759d9a7f0b
 Realismo tridimensional como requisito. Evolucionar Canvas2D actual hacia renderizador GPU 3D real separado del motor físico determinista; conservar Canvas2D como fallback y vista de entrenamiento.
 | ID | Referencia | Tarea | Estado |
 |---|---|---|---|
-| VIS-03 | 12 | Prototipo GPU 3D, cámaras cenital y perspectiva | PENDIENTE |
+| VIS-03 | 12 | Prototipo GPU 3D, cámaras cenital y perspectiva | ASUMIDA-COLAB |
 | VIS-04 | 12 | Modelos y materiales de mesa, bolas y tacos reutilizables | PENDIENTE |
 | VIS-05 | 12 | Calidad adaptativa, rendimiento móvil, offline y equivalencia física | PENDIENTE |
 
 Evaluar WebGL2 nativo frente a biblioteca local versionada; nueva dependencia de producción requiere aprobación específica. Sin CDN obligatorio. Prototipo desde main actualizado, preservar bola 8/9, controles, determinismo y calibración. Cámaras ortográfica, perspectiva y vista de tiro; rotación de bolas, materiales, sombras y detalle de tacos. No confundir gráficos 3D con física vertical. Objetivo 60 FPS en equipos capaces y 30 FPS en calidad reducida, medir hardware real. No fusionar ni desplegar sin autorización.
+
+VIS-03: ChatGPT, rama feature/render3d desde main; prototipo WebGL2 sin dependencias, vista de inspección sincronizada, pruebas de geometría y fallback.
