@@ -40,8 +40,8 @@ function analyzeMiss(last,ev){
   return t;
 }
 /* Cantar la tronera de la 8 */
-function callRule(j,a){if(j.win&&a.call!=null&&a.ev.pk[8]!==a.call){j.win=false;j.lose=true;j.why='la 8 entró en otra tronera';}}
-function needCall(){if(!(mode==='game'||mode==='vs')||st.isBreak||st.over)return false;const L=E.legalSet(st.bs,st.group);return L.length===1&&L[0]===8;}
+function callRule(j,a){if(st.game!=='9'&&j.win&&a.call!=null&&a.ev.pk[8]!==a.call){j.win=false;j.lose=true;j.why='la 8 entró en otra tronera';}}
+function needCall(){if(st.game==='9'||!(mode==='game'||mode==='vs')||st.isBreak||st.over)return false;const L=E.legalSet(st.bs,st.group);return L.length===1&&L[0]===8;}
 function pocketAt(p){let k=-1,bd=0.13;for(let i=0;i<6;i++){const d=Math.hypot(p[0]-PDRAW[i][0],p[1]-PDRAW[i][1]);if(d<bd){bd=d;k=i;}}return k;}
 function drawCall(){if(!needCall()||anim)return;
   if(st.call!=null){pocketMark(st.call,'#ffc83d');const P=PDRAW[st.call];tag([P[0]+(P[0]<W/2?0.22:P[0]>W/2?-0.22:0),P[1]+(P[1]<H/2?0.12:-0.12)],'Tronera cantada','#ffe9a8');}
