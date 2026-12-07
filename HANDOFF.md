@@ -1,14 +1,14 @@
 # HANDOFF · Pool 8 Pro · Entrenador
 
 Documento de traspaso para cualquier persona o agente que continúe el proyecto.
-Estado a **7 de diciembre de 2026**, commit `c91c81c` en `main` (fase 1 terminada).
+Estado a **7 de diciembre de 2026**: fase 1 terminada; fase 2 con bola 9 integrada en `main` (PR #1) y validada en móvil (`P2-01`); suite Playwright móvil en CI (`P5-05`) y eliminación de CDN externo (`DOC-01`) en `feat/ola0-mobile-ci-and-offline`. Ramas activas complementarias: `feature/cue-lab` (PR #2, `CUE-01`), `claude/pensive-hamilton-cewo88` (`DET-01`), `feature/render3d`, `feature/visual-polish`.
 Léelo completo antes de tocar código.
 
 ---
 
 ## 1. Qué es
 
-Simulador y entrenador de billar (bola 8), inspirado en *8 Ball Pool* de Miniclip, hecho para que su
+Simulador y entrenador de billar (bola 8 y bola 9), inspirado en *8 Ball Pool* de Miniclip, hecho para que su
 dueño, **Omar Suniaga** (violinista y desarrollador en Punta Cana), mejore sus jugadas.
 No es un clon: es un **entrenador** que tiene:
 
@@ -35,12 +35,13 @@ src/ui.html          Toda la interfaz (HTML + CSS + JS). Contiene los marcadores
 src/phase1.js        Módulo de la fase 1 (se inserta en /*PHASE1*/)
 build.py             Genera index.html = ui.html con los marcadores sustituidos
 index.html           ARCHIVO GENERADO. Es lo que sirve Netlify. Nunca lo edites a mano
-sw.js                Service worker. const V='pool8-v12' → súbelo (v13, v14…) en CADA versión publicada
+sw.js                Service worker. const V='pool8-v14' → súbelo (v15, v16…) en CADA versión publicada
 manifest.webmanifest, icons/   PWA (fullscreen, iconos 192/512/maskable/apple-touch)
 netlify.toml         publish="." + cabeceras (sin paso de build en Netlify: se sube index.html ya generado)
 vercel.json          Alternativa, no se usa
 tests/engine.test.js Pruebas del motor (node puro, sin dependencias)
-.github/workflows/tests.yml   CI: ejecuta las pruebas y comprueba que index.html está al día con build.py
+tests/mobile_ui.py   Pruebas de interfaz móvil con Playwright (horizontal 858×396 y vertical 396×858)
+.github/workflows/tests.yml   CI: motor, build.py, sintaxis JS y pruebas móviles Playwright
 ```
 
 **Flujo obligatorio en cada cambio:**
@@ -48,15 +49,14 @@ tests/engine.test.js Pruebas del motor (node puro, sin dependencias)
 1. Edita `src/…`.
 2. Ejecuta `python3 build.py`.
 3. Comprueba la sintaxis: extrae el último `<script>` de `index.html` a un archivo y ejecuta `node --check`.
-4. Ejecuta `node tests/engine.test.js` (deben pasar todas; ahora son 16).
-5. Prueba en navegador. Se usó Playwright sin pantalla a 858×396 con `has_touch=True` y `device_scale_factor=2`, que imita a un teléfono en horizontal.
+4. Ejecuta `node tests/engine.test.js` (deben pasar todas; ahora son 30).
+5. Ejecuta `python3 tests/mobile_ui.py` (Playwright sin pantalla a 858×396 horizontal y 396×858 vertical con `has_touch=True` y `device_scale_factor=2`, ahora 48 pruebas).
    - Todo el JS de la interfaz vive dentro de un bloque `{ … }`, así que las variables **no** son globales.
-   - Para inspeccionarlas en pruebas, crea una copia temporal de `index.html` con `window.__ev=s=>eval(s);` justo antes de `const RN=['inferior'`.
-   - Después usa `page.evaluate('c=>window.__ev("("+c+")()")', "()=>st.bs.length")`.
+   - `tests/mobile_ui.py` sirve `/` tal cual (producción) y `/__test__.html` en memoria inyectando `window.__ev=s=>eval(s);` justo antes de `const RN=['inferior'` sin tocar `index.html` en disco.
 6. Sube `V` en `sw.js`.
-7. Haz el commit y el `git push origin main` (Netlify publica en ~1 min). Los commits van firmados como Omar:
+7. Haz el commit y el `git push origin <rama>` (no fusionar ni publicar en `main` sin aprobación de Omar). Los commits van firmados como Omar:
    `git -c user.name="Omar Suniaga" -c user.email="omarsuniaga@users.noreply.github.com" commit …`
-8. Si Omar no ve el cambio en el teléfono, que cierre y vuelva a abrir la app: el service worker usa la red primero para la navegación.
+8. Si Omar no ve el cambio en el teléfono tras publicar en `main`, que cierre y vuelva a abrir la app: el service worker usa la red primero para la navegación.
 
 ---
 
@@ -102,10 +102,10 @@ Unidades: metros, segundos, rad.
 
 **Reglas**
 
-- `legalSet(bs, group)` devuelve las bolas legales. Con la mesa abierta son todas menos la 8; cuando tu grupo se acaba, solo `[8]`.
-- `judge(legal, group, isBreak, {ev})` → `{foul, why, win, lose, group, cont, scratch, eightBreak}`.
-  - El grupo se asigna con la primera bola legal embocada después del saque.
-  - Todo es bola 8; **no existe bola 9**.
+- `legalSet(bs, group, opts)` devuelve las bolas legales. En bola 8, con la mesa abierta son todas menos la 8 y cuando tu grupo se acaba solo `[8]`. Con `opts.game==='9'`, devuelve la bola de número más bajo sobre la mesa.
+- `judge(legal, group, isBreak, {ev}, opts)` → `{foul, why, win, lose, group, cont, scratch, eightBreak, nineSpot?}`.
+  - En bola 8, el grupo se asigna con la primera bola legal embocada después del saque.
+  - En bola 9 (`opts.game==='9'`), cualquier bola embocada en tiro legal continúa turno, embocar la 9 legalmente gana y en falta la 9 se repone (`spot9`).
 
 **Solucionador**
 
@@ -117,10 +117,10 @@ Unidades: metros, segundos, rad.
   3. Puntúa la facilidad del siguiente tiro (`nextInfo` / `posScore`).
   4. Prueba la robustez (±0,0035 rad).
   5. Si nada funciona, recurre a una defensa básica (tocar la bola legal más cercana sin falta).
-- `st` admite `targets`, `pocket`, `bankOnly`, `drill`, `inHand` e `isBreak` (`solveBreak`).
+- `st` admite `targets`, `pocket`, `bankOnly`, `drill`, `inHand`, `isBreak` (`solveBreak`) y `game` (`'8'|'9'`).
 - El plan devuelto lleva `{shot, meta:{n, k, cut, bank}, next, cueEnd, pots, pos, …}`.
 - Se ejecuta en un **Web Worker** creado con `ENGINE.toString()` + `WMAIN` (no hay archivos aparte).
-- **Exporta:** `setPhys, PK, mkC, W, H, R, PAIM, spd, clone, mk, rack, strike, step, simulate, newEv, legalSet, judge, cands, nextInfo, solve, clearPath, posScore, isSolid, isStripe`.
+- **Exporta:** `setPhys, PK, mkC, W, H, R, PAIM, spd, clone, mk, rack, rack9, spot9, strike, step, simulate, newEv, legalSet, judge, cands, nextInfo, solve, clearPath, posScore, isSolid, isStripe`.
 
 ---
 
@@ -403,45 +403,48 @@ Antes de dar algo por terminado:
 
 Cadencia prevista: cada dos horas. Esta cola complementa las especificaciones anteriores. Consultar la rama activa y los PR antes de escribir. No publicar ni fusionar a main sin aprobación de Omar; el criterio 7.6 queda reservado para la publicación autorizada.
 
-| ID | Referencia | Tarea | Estado |
-|---|---|---|---|
-| P2-01 | 6.1 | Validar bola 9 en móvil y solver | EN VALIDACIÓN |
-| PWA-01 | 9 | Caché aislada, respuestas válidas y fallback offline | PENDIENTE |
-| PWA-02 | 9 | Instalación asistida Android/iOS | PENDIENTE |
-| PWA-03 | 9 | Actualización controlada sin interrumpir partidas | PENDIENTE |
-| PWA-04 | 9 | Versión visible | PENDIENTE |
-| PWA-05 | 9 | Indicador offline | PENDIENTE |
-| PWA-06 | 9 | Iconos y capturas verificadas | PENDIENTE |
-| PWA-07 | 9 | Persistencia y respaldo | PENDIENTE |
-| PWA-08 | 9 | Pruebas PWA Playwright | PENDIENTE |
-| PWA-09 | 9 | Rendimiento y accesibilidad | PENDIENTE |
-| PWA-10 | 9 | Accesos directos | PENDIENTE |
-| CUE-01 | 10 | Arquitectura modular y compatibilidad con taco actual | ASUMIDA-COLAB |
-| CUE-02 | 10 | Catálogo de materiales y componentes con unidades | PENDIENTE |
-| CUE-03 | 10 | Editor paramétrico y representación gráfica | PENDIENTE |
-| CUE-04 | 10 | Modelo físico de impacto y efectos calibrado | PENDIENTE |
-| CUE-05 | 10 | Banco comparativo y pruebas reproducibles | PENDIENTE |
-| CUE-06 | 10 | Guardar, importar y compartir diseños | PENDIENTE |
-| P5-01 | 6.7 | Compartir posiciones por enlace | PENDIENTE |
-| P4-01 | 6.5 | Detectar debilidades | PENDIENTE |
-| P4-02 | 6.5 | Rachas | PENDIENTE |
-| P4-03 | 6.7 | Corrección visual | PENDIENTE |
-| P4-04 | 6.5 | Rutina diaria | PENDIENTE |
-| P3-01 | 6.4 | Personalidades PC | PENDIENTE |
-| P5-02 | 6.6 | Teoría de salto | PENDIENTE |
-| P3-02 | 6.4 | Combinaciones | PENDIENTE |
-| P3-03 | 6.4 | Kicks | PENDIENTE |
-| P3-04 | 6.4 | Defensas | PENDIENTE |
-| P4-05 | 6.5 | Ejercicios adaptativos | PENDIENTE |
-| P5-03 | 6.7 | Editor | PENDIENTE |
-| P5-04 | 6.7 | Exportar repeticiones | PENDIENTE |
-| P5-05 | 6.7 | Playwright | PENDIENTE |
-| P2-02 | 6.2 | Mandíbulas | PENDIENTE |
-| P2-03 | 6.3 | Transferencia de efecto | PENDIENTE |
-| P3-05 | 6.4 | Planificación múltiple | PENDIENTE |
-| P3-06 | 6.4 | Autoaprendizaje | PENDIENTE |
-| P5-06 | 6.7 | Rendimiento, modularidad y accesibilidad | PENDIENTE |
-| P5-07 | 6.6 | Evaluar salto real | PENDIENTE |
+| ID | Ola | Referencia | Tarea | Estado |
+|---|---|---|---|---|
+| P2-01 | Ola 0 | 6.1 | Validar bola 9 en móvil y solver | TERMINADA |
+| P5-05 | Ola 0 | 6.7 | Pruebas Playwright móviles en CI (`tests/mobile_ui.py`) | TERMINADA |
+| DOC-01 | Ola 0 | 1 | Eliminar Google Fonts CDN (100 % autocontenido offline) | TERMINADA |
+| DET-01 | Ola 0 | 3 | Determinismo entre dispositivos (rama `claude/pensive-hamilton-cewo88`) | EN VALIDACIÓN |
+| P5-06 | Ola 0 | 6.7 | Rendimiento, modularidad (`src/ui.html`) y accesibilidad | PENDIENTE |
+| PWA-01 | Ola 1 | 9 | Caché aislada, respuestas válidas y fallback offline | PENDIENTE |
+| PWA-02 | Ola 1 | 9 | Instalación asistida Android/iOS | PENDIENTE |
+| PWA-03 | Ola 1 | 9 | Actualización controlada sin interrumpir partidas | PENDIENTE |
+| PWA-04 | Ola 1 | 9 | Versión visible | PENDIENTE |
+| PWA-05 | Ola 1 | 9 | Indicador offline | PENDIENTE |
+| PWA-06 | Ola 1 | 9 | Iconos y capturas verificadas | PENDIENTE |
+| PWA-07 | Ola 1 | 9 | Persistencia y respaldo | PENDIENTE |
+| PWA-08 | Ola 1 | 9 | Pruebas PWA Playwright | PENDIENTE |
+| PWA-09 | Ola 1 | 9 | Rendimiento y accesibilidad PWA | PENDIENTE |
+| PWA-10 | Ola 1 | 9 | Accesos directos | PENDIENTE |
+| CAL-01 | Ola 2 | 3 | Calibrar el saque comparando con datos reales | PENDIENTE |
+| P2-02 | Ola 2 | 6.2 | Mandíbulas de troneras (desactivables en `arcade`) | PENDIENTE |
+| P2-03 | Ola 2 | 6.3 | Transferencia de efecto entre bolas | PENDIENTE |
+| P5-02 | Ola 2 | 6.6 | Teoría de salto y límite de elevación | PENDIENTE |
+| P4-03 | Ola 3 | 6.7 | Corrección visual en grados sobre la mesa | PENDIENTE |
+| P4-01 | Ola 3 | 6.5 | Detectar debilidades | PENDIENTE |
+| P4-02 | Ola 3 | 6.5 | Rachas | PENDIENTE |
+| P4-04 | Ola 3 | 6.5 | Rutina diaria | PENDIENTE |
+| P4-05 | Ola 3 | 6.5 | Ejercicios adaptativos | PENDIENTE |
+| P5-01 | Ola 3 | 6.7 | Compartir posiciones por enlace | PENDIENTE |
+| P5-03 | Ola 3 | 6.7 | Mejoras del editor | PENDIENTE |
+| P5-04 | Ola 3 | 6.7 | Exportar repeticiones | PENDIENTE |
+| P3-01 | Ola 3 | 6.4 | Personalidades PC | PENDIENTE |
+| P3-02 | Ola 3 | 6.4 | Combinaciones | PENDIENTE |
+| P3-03 | Ola 3 | 6.4 | Kicks | PENDIENTE |
+| P3-04 | Ola 3 | 6.4 | Defensas | PENDIENTE |
+| P3-05 | Ola 3 | 6.4 | Planificación múltiple | PENDIENTE |
+| P3-06 | Ola 4 | 6.4 | Autoaprendizaje | PENDIENTE |
+| CUE-01 | Ola 4 | 10 | Arquitectura modular y compatibilidad con taco actual | ASUMIDA-COLAB |
+| CUE-02 | Ola 4 | 10 | Catálogo de materiales y componentes con unidades | PENDIENTE |
+| CUE-03 | Ola 4 | 10 | Editor paramétrico y representación gráfica | PENDIENTE |
+| CUE-04 | Ola 4 | 10 | Modelo físico de impacto y efectos calibrado | PENDIENTE |
+| CUE-05 | Ola 4 | 10 | Banco comparativo y pruebas reproducibles | PENDIENTE |
+| CUE-06 | Ola 4 | 10 | Guardar, importar y compartir diseños | PENDIENTE |
+| P5-07 | Ola 4 | 6.6 | Evaluar salto real | PENDIENTE |
 
 ### Protocolo de recuperación
 
@@ -475,3 +478,10 @@ Checkpoint CUE-01 avanzado: `b473540faebc5e374127cd5aa2474ac21e689a59` en PR #2.
 
 ### P2-01 — checkpoint 2026-12-07
 CI del SHA `9638c1e2d936e9370dbfd56065593afbce508a3e` correcta (run 47786993672). Regresión integral bola 9 desde saque: 30/30 pruebas con adaptador JS, commit `dcc487caa46cb9ae816fd625f89157d3b9a83d0c`. Pendiente CI nueva y validación móvil. Rama `test/playwright-mobile` de Claude activa; no duplicar su infraestructura. CUE-01 colaborativa queda fuera de esta ejecución; no ampliar ingeniería estructural. No fusionar ni publicar.
+
+### Ola 0 (P2-01 + P5-05 + DOC-01) — checkpoint 2026-12-07
+Rama `feat/ola0-mobile-ci-and-offline` (sin fusionar a `main` hasta aprobación de Omar).
+- **P5-05 + P2-01:** añadida suite `tests/mobile_ui.py` (48/48 pruebas verdes en Chromium headless horizontal `858×396` y vertical `396×858`, `has_touch=True`, `device_scale_factor=2`) integrada en `.github/workflows/tests.yml`. Valida bola 9 completa (rack, marcador sin desborde, solver en Worker, saque, repetición lenta, vs PC, editor, regreso a bola 8, 0 errores de consola y 0 peticiones externas). Corregidos textos de bola 9 (`grade`, `finish`, `finishVs`, `assistBall`) para no hablar de grupos y avisar reposición de la 9.
+- **DOC-01:** eliminados los enlaces externos a Google Fonts en `src/ui.html` y la excepción de dominio en `sw.js` (`pool8-v14`); registro de Service Worker ajustado a `window.isSecureContext` para pruebas locales PWA sin debilitar HTTPS en producción.
+- **Verificación:** `python3 build.py`, `node --check` OK, `node tests/engine.test.js` (`30/30`), `python3 tests/mobile_ui.py` (`48/48`).
+- **Siguiente bloque lógico:** Consolidación PWA (`PWA-01` a `PWA-10`) sobre esta base Playwright.

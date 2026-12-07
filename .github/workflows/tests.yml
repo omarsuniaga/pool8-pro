@@ -1,4 +1,4 @@
-name: Pruebas del motor
+name: Pruebas de motor e interfaz móvil
 
 on:
   push:
@@ -19,7 +19,24 @@ jobs:
           node-version: 22
       - name: Pruebas de física, reglas y solver
         run: node tests/engine.test.js
-      - name: index.html está actualizado
+      - name: index.html está actualizado y sin errores de sintaxis
         run: |
           python3 build.py
           git diff --exit-code index.html
+          python3 -c "import pathlib, re, subprocess, tempfile; s = re.findall(r'<script>(.*?)</script>', pathlib.Path('index.html').read_text(encoding='utf-8'), re.S)[-1]; f = tempfile.NamedTemporaryFile('w', suffix='.js', delete=False); f.write(s); f.close(); subprocess.run(['node', '--check', f.name], check=True)"
+
+  mobile-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar Playwright (Chromium)
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Pruebas de interfaz móvil (horizontal y vertical)
+        run: python3 tests/mobile_ui.py
