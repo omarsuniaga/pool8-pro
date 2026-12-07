@@ -111,5 +111,12 @@ E.setPhys(ARCADE);
   ok(won, 'jugada perfecta limpia la mesa desde el saque', n + ' tiros, ' + (Date.now() - t) + ' ms');
 }
 
+
+// P2-01: regresión integral del modo bola 9 desde el saque.
+{
+ const opt={game:'9'};let bs=E.rack9(42),st={game:'9',group:null,isBreak:true,inHand:false},won=false,clean=true,n=0;
+ while(n<16){const pl=E.solve(bs,st);if(!pl){clean=false;break;}const legal=E.legalSet(bs,null,opt),r=run(bs,pl.shot),j=E.judge(legal,null,st.isBreak,r,opt);n++;bs=r.bs;st.isBreak=false;if(j.foul){clean=false;break;}if(j.win){won=true;break;}if(!j.cont){clean=false;break;}}
+ ok(clean&&won,'bola 9: solver completa partida legal desde saque',n+' tiros');
+}
 console.log(`\n${total - fails}/${total} pruebas correctas`);
 process.exit(fails ? 1 : 0);
